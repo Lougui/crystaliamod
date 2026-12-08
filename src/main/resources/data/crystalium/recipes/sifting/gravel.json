@@ -1,0 +1,29 @@
+{
+  "type": "crystalium:sifting",
+  "ingredient": {
+    "item": "minecraft:gravel"
+  },
+  "time": 100,
+  "results": [
+    {
+      "item": "minecraft:flint",
+      "count": 1,
+      "chance": 0.25
+    },
+    {
+      "item": "minecraft:iron_nugget",
+      "count": 2,
+      "chance": 0.2
+    },
+    {
+      "item": "crystalium:azurite",
+      "count": 1,
+      "chance": 0.05
+    },
+    {
+      "item": "crystalium:crystalium_nugget",
+      "count": 1,
+      "chance": 0.005
+    }
+  ]
+}

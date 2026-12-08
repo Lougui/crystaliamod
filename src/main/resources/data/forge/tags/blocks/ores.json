@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "crystalium:crystalium_ore",
-    "crystalium:deepslate_crystalium_ore"
+    "crystalium:deepslate_crystalium_ore",
+    "crystalium:azurite_ore",
+    "crystalium:deepslate_azurite_ore",
+    "crystalium:ignium_ore",
+    "crystalium:nebulite_ore"
   ]
 }

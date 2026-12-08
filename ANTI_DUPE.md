@@ -41,6 +41,47 @@ Bouton d'urgence : `backpack.enabled = false` dans la config serveur.
 | NBT forgé (taille d'inventaire modifiée) | La taille est forcée à 3 au chargement. |
 | Données de progression envoyées par le client | `ContainerData.set` ignore toute valeur venant du client. |
 
+Depuis la v1.1, ces règles sont dans une **classe de base commune** (`AbstractMachineBlockEntity`, `AbstractMachineMenu`) partagée par le broyeur, la fonderie et le tamiseur. Une protection n'est donc jamais oubliée sur une nouvelle machine.
+
+## 2 bis. Règles communes ajoutées en v1.1
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 **Shift-clic qui remplit une sortie.** Piège vanilla : `moveItemStackTo` **fusionne dans une pile identique sans appeler `mayPlace`**. Si le menu vise une plage qui inclut la sortie, un shift-clic de poudre remplit la sortie « interdite ». | Le menu ne vise jamais une plage : il essaie chaque emplacement un par un, et seulement si `mayPlace` l'accepte. |
+| Machine qui démarre sans place pour le résultat | Un travail ne démarre que si **tous** les résultats possibles rentrent dans les sorties. |
+
+## 2 ter. Fonderie
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 **Inverser les emplacements pour payer moins.** Avec la recette « 1 Crystalium + 2 Nébulite » et les emplacements inversés, un code naïf vérifie « 2 Nébulite en B » mais retire 1 en A et 2 en B. On obtient alors l'alliage pour **une seule Nébulite**. | Le sens est calculé une seule fois (`AlloyRecipe#orientation`) et la consommation utilise ce même résultat. Le test le prouve : avec le bug réintroduit, il échoue (« 2 Nébulites restantes au lieu d'1 »). |
+| 🧪 Lancer un alliage sans la quantité complète | Les quantités font partie de la recette : rien ne démarre, et le combustible n'est pas brûlé. |
+
+## 2 quater. Tamiseur
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Sorties presque pleines, pour « retirer au sort » jusqu'à obtenir un bon drop | Le tirage n'a lieu qu'**une fois**, au moment de produire. La machine ne démarre que si la place existe pour le pire cas (tous les drops). Aucun tirage n'est perdu ni rejoué. |
+| Influencer l'aléatoire depuis le client | Le tirage se fait côté serveur (`level.random`). |
+| Farm infinie trop rentable (générateur de cobble → broyeur → tamiseur) | C'est voulu, mais lent : environ 260 ticks et du combustible par gravier, et 0,5 % de chance d'avoir une pépite de Crystalium. Tous les taux sont modifiables en JSON. |
+
+## 2 quinquies. Collecteur
+
+| Tentative | Ce qui se passe |
+|---|---|
+| **Voler les drops d'une base voisine** : poser un collecteur contre le mur d'un claim ennemi pour aspirer ses farms | Par défaut, la zone est **coupée aux bords du chunk du collecteur**, l'unité de claim des plugins Factions (`collector.sameChunkOnly`). 🧪 Testé sur des positions en bord de chunk. |
+| 🧪 Deux collecteurs, ou un collecteur et un joueur, sur le même item dans le même tick | L'entité est vidée et supprimée immédiatement ; les entités mortes ou vides sont ignorées. Le test vérifie que le total collecté est exactement 10 diamants sur 10. |
+| Aspirer les items de présentation ou les items qui viennent d'être jetés | Le délai de ramassage vanilla est respecté. |
+| Transfert vers le coffre du dessous | Simulation d'extraction, insertion réelle, puis extraction réelle de **exactement** ce qui a été accepté. |
+| Utiliser le collecteur comme stockage, ou y injecter des items | Aucune insertion possible, ni à la main ni par hopper : extraction seulement. |
+
+## 2 sexies. Combustible Ignium
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Compresser / décompresser pour gagner du temps de combustion | Bloc = exactement 9 × le cristal. |
+| Durée de combustion qui déborde côté client | Les durées sont envoyées au client sur 16 bits signés (max 32 767) : 28 800 ticks pour le bloc, donc pas de débordement. |
+
 ## 3. Marteau 3×3
 
 | Tentative | Ce qui se passe |
@@ -77,6 +118,11 @@ Bouton d'urgence : `backpack.enabled = false` dans la config serveur.
 Les effets sont courts (2 s) et rafraîchis chaque seconde. Retirer une pièce coupe le bonus presque immédiatement : impossible de garder Vitesse en changeant d'armure.
 
 ---
+
+## Ce que je n'ai volontairement PAS ajouté
+
+- **Foreuse / quarry** : sur un serveur faction, une machine qui mine toute seule une zone est le meilleur moyen de creuser sous un claim ennemi sans déclencher les protections, qui attendent un joueur. Trop risqué sans intégration avec le plugin de claims.
+- **Coffre « sell »** (vente automatique) : c'est le rôle d'un plugin d'économie côté serveur, pas d'un mod.
 
 ## Hors périmètre du mod
 

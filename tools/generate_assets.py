@@ -998,6 +998,509 @@ def gen_textures():
     write_png(gui_backpack(), "gui", "backpack.png")
 
 
+# ===========================================================================
+# v1.1 : nouveaux minerais (Azurite, Ignium, Nébulite) et machines
+# ===========================================================================
+def pal(K, D, M, L, W, extra=None):
+    p = dict(P)
+    p.update({"K": hexc(K), "D": hexc(D), "M": hexc(M), "L": hexc(L), "W": hexc(W)})
+    if extra:
+        p.update(extra)
+    return p
+
+
+AZ = pal("0a1a3a", "1b3f99", "2f6fe0", "7fb0ff", "e0ecff", {"Y": hexc("e8c547"), "G": hexc("4a4f57")})
+IG = pal("3a0e05", "a8320c", "f06a1a", "ffb347", "fff1b8")
+NE = pal("2a0a33", "6b1f8a", "b44ce0", "e59bff", "fbe8ff")
+STEEL = pal("1c1d20", "3d4048", "6a6f7a", "a3a9b5", "e6e9ef", {"P": hexc("f06a1a"), "p": hexc("a8320c")})
+INF = pal("0b2a33", "13707d", "27b9c4", "7ff0ea", "ffffff", {"P": hexc("b44ce0"), "p": hexc("e8c547")})
+
+NETHERRACK = [hexc("6f2a2a"), hexc("5e2222"), hexc("7a3030"), hexc("4f1c1c")]
+END_STONE = [hexc("dbdca0"), hexc("cfd096"), hexc("e6e7b0"), hexc("c4c58a")]
+
+GEM = [
+    "................",
+    "................",
+    "....KKKKKKKK....",
+    "...KWWLLLMMDK...",
+    "..KWLLLMMMMDDK..",
+    "..KKKKKKKKKKKK..",
+    "..KLLMMMMMMDDK..",
+    "...KLMMMMMDDK...",
+    "....KLMMMDDK....",
+    ".....KMMDDK.....",
+    "......KMDK......",
+    ".......KK.......",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+SHARD = [
+    "................",
+    "........K.......",
+    ".......KWK......",
+    "......KWLMK.....",
+    "......KLMDK.....",
+    ".....KWLMMDK....",
+    ".....KLMMMDK....",
+    "..K..KLMMDDK....",
+    ".KWK.KLMMDDK....",
+    ".KLMKKLMMDK.....",
+    ".KLMDKLMDDK.....",
+    "..KMDKKMDK......",
+    "..KKKKKKKK......",
+    "................",
+    "................",
+    "................",
+]
+FLAME_CRYSTAL = [
+    "................",
+    ".......K........",
+    "......KWK.......",
+    "......KLK..K....",
+    ".....KWLMK.KK...",
+    "....KWLLMK.KMK..",
+    "....KLLMMDKKMK..",
+    "...KWLMMMDKMDK..",
+    "...KLLMMMMDMDK..",
+    "...KLMMMMMMDDK..",
+    "...KLMMMMMDDK...",
+    "....KMMMMDDDK...",
+    ".....KDDDDDK....",
+    "......KKKKK.....",
+    "................",
+    "................",
+]
+CIRCUIT = [
+    "................",
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KDDDDDDDDDDK..",
+    "..KDYYYDDYYYDK..",
+    "..KDDDYDDYDDDK..",
+    "..KDGGGGGGDDDK..",
+    "..KDGWLMGGYYDK..",
+    "..KDGGGGGGDDDK..",
+    "..KDDDYDDDDYDK..",
+    "..KDYYYDDYYYDK..",
+    "..KDDDDDDDDDDK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+]
+INGOT_ACCENT = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "........KKKKK...",
+    "......KKWLLLMK..",
+    "....KKWLPLMMDK..",
+    "..KKLLLLMMMDDK..",
+    "..KLMMMPMMDDK...",
+    "..KMDDDDDDDK....",
+    "..KKDDpDDKK.....",
+    "...KKKKKK.......",
+    "................",
+    "................",
+    "................",
+]
+INFUSED_SWORD = [
+    "............KKK.",
+    "...........KWLK.",
+    "..........KWLPK.",
+    ".........KWLPK..",
+    "........KWLPK...",
+    ".......KWLPK....",
+    "......KWLPK.....",
+    "..KK.KWLPK......",
+    "..KpKWLPK.......",
+    "...KpLPK........",
+    "....KppK........",
+    "...KhKKpK.......",
+    "..KhHK..KK......",
+    ".KhHK...........",
+    ".KHK............",
+    "..K.............",
+]
+
+V2_ITEMS = {
+    "azurite": (GEM, AZ),
+    "ignium_crystal": (FLAME_CRYSTAL, IG),
+    "nebulite_shard": (SHARD, NE),
+    "azurite_circuit": (CIRCUIT, AZ),
+    "ignisteel_ingot": (INGOT_ACCENT, STEEL),
+    "infused_crystalium_ingot": (INGOT_ACCENT, INF),
+    "infused_crystalium_sword": (INFUSED_SWORD, INF),
+}
+V2_HANDHELD = {"infused_crystalium_sword"}
+
+
+def gem_ore(base, seed, p):
+    rnd = random.Random(seed)
+    img = noise_tex(base, seed)
+    for (x, y) in CRYSTAL_CLUSTERS:
+        pts = [(1, 0, "L"), (0, 1, "M"), (1, 1, "W"), (2, 1, "M"), (1, 2, "D"), (0, 2, "D"), (2, 2, "M")]
+        for dx, dy, ch in pts:
+            px, py = x + dx + rnd.randint(0, 0), y + dy
+            if 0 <= px < 16 and 0 <= py < 16:
+                img.putpixel((px, py), p[ch])
+    return img
+
+
+def storage_block(p, seed):
+    img = Image.new("RGBA", (16, 16))
+    rnd = random.Random(seed)
+    for y in range(16):
+        for x in range(16):
+            c = rnd.choice([p["M"], p["M"], p["D"], p["L"]])
+            if x % 8 == 0 or y % 8 == 0:
+                c = p["L"]
+            if x % 8 == 7 or y % 8 == 7:
+                c = p["D"]
+            img.putpixel((x, y), c)
+    for (x, y) in ((2, 2), (10, 10), (10, 2), (2, 10)):
+        img.putpixel((x, y), p["W"])
+    return img
+
+
+def alloy_front(lit):
+    img = machine_base(21)
+    for y in range(3, 7):
+        for x in range(2, 14):
+            img.putpixel((x, y), hexc("7a3b2e") if (x // 3 + y) % 2 else hexc("8f4a3a"))
+    for x in range(4, 12):
+        for y in range(8, 14):
+            img.putpixel((x, y), hexc("1d1f22"))
+    if lit:
+        for (x, y) in [(5, 12), (6, 11), (7, 12), (8, 10), (9, 11), (10, 12), (6, 12), (9, 12), (8, 11), (7, 11)]:
+            img.putpixel((x, y), IG["M"] if y < 12 else IG["L"])
+        img.putpixel((8, 9), IG["W"])
+    return img
+
+
+def sifter_front(lit):
+    img = machine_base(31)
+    for x in range(3, 13):
+        for y in range(3, 13):
+            img.putpixel((x, y), hexc("caa472") if (x + y) % 2 else hexc("8a6a40"))
+    for x in range(3, 13):
+        img.putpixel((x, 3), P["G"])
+        img.putpixel((x, 12), P["G"])
+    if lit:
+        for (x, y) in [(5, 13), (8, 14), (11, 13), (6, 14)]:
+            img.putpixel((x, y), hexc("e0c890"))
+    return img
+
+
+def collector_top():
+    img = machine_base(41)
+    for r_ in range(6, 0, -1):
+        c = NE["D"] if r_ % 2 else NE["M"]
+        for x in range(8 - r_, 8 + r_):
+            for y in range(8 - r_, 8 + r_):
+                img.putpixel((x, y), c)
+    img.putpixel((7, 7), hexc("000000"))
+    img.putpixel((8, 8), hexc("000000"))
+    img.putpixel((7, 8), hexc("000000"))
+    img.putpixel((8, 7), hexc("000000"))
+    return img
+
+
+def collector_side():
+    img = machine_base(42)
+    for x in range(3, 13):
+        img.putpixel((x, 7), NE["M"])
+        img.putpixel((x, 8), NE["D"])
+    img.putpixel((7, 4), NE["L"])
+    img.putpixel((8, 11), NE["L"])
+    return img
+
+
+def gui_alloy():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    panel(img, 0, 0, 176, 166)
+    slot(img, 37, 16)
+    slot(img, 55, 16)
+    slot(img, 46, 52)
+    slot(img, 111, 30, 26)
+    player_inv(img, 83)
+    arrow(img, 79, 34, hexc("8b8b8b"))
+    flame(img, 176, 0)
+    arrow(img, 176, 14, IG["M"])
+    return img
+
+
+def gui_sifter():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    panel(img, 0, 0, 176, 166)
+    slot(img, 55, 16)
+    slot(img, 55, 52)
+    for (x, y) in ((115, 25), (133, 25), (115, 43), (133, 43)):
+        slot(img, x, y)
+    player_inv(img, 83)
+    arrow(img, 82, 34, hexc("8b8b8b"))
+    flame(img, 176, 0)
+    arrow(img, 176, 14, hexc("caa472"))
+    return img
+
+
+def gui_collector():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    panel(img, 0, 0, 176, 166)
+    for row in range(3):
+        for col in range(3):
+            slot(img, 61 + col * 18, 16 + row * 18)
+    player_inv(img, 83)
+    return img
+
+
+def machine_models(name, front, front_on, side, top):
+    rot = {"north": 0, "east": 90, "south": 180, "west": 270}
+    variants = {}
+    for facing, y in rot.items():
+        for lit in ("false", "true"):
+            m = {"model": r(f"block/{name}_on" if lit == "true" else f"block/{name}")}
+            if y:
+                m["y"] = y
+            variants[f"facing={facing},lit={lit}"] = m
+    write_json(ASSETS, f"blockstates/{name}.json", {"variants": variants})
+    for model, f in ((name, front), (f"{name}_on", front_on)):
+        write_json(ASSETS, f"models/block/{model}.json", {"parent": "minecraft:block/orientable", "textures": {
+            "top": r(f"block/{top}"), "front": r(f"block/{f}"), "side": r(f"block/{side}")}})
+    write_json(ASSETS, f"models/item/{name}.json", {"parent": r(f"block/{name}")})
+
+
+V2_CUBES = ["azurite_ore", "deepslate_azurite_ore", "ignium_ore", "nebulite_ore",
+            "azurite_block", "ignium_block", "nebulite_block"]
+
+
+def gen_v2_textures_models():
+    write_png(gem_ore(STONE, 51, AZ), "block", "azurite_ore.png")
+    write_png(gem_ore(DEEPSLATE, 52, AZ), "block", "deepslate_azurite_ore.png")
+    write_png(gem_ore(NETHERRACK, 53, IG), "block", "ignium_ore.png")
+    write_png(gem_ore(END_STONE, 54, NE), "block", "nebulite_ore.png")
+    write_png(storage_block(AZ, 61), "block", "azurite_block.png")
+    write_png(storage_block(IG, 62), "block", "ignium_block.png")
+    write_png(storage_block(NE, 63), "block", "nebulite_block.png")
+    write_png(alloy_front(False), "block", "alloy_furnace_front.png")
+    write_png(alloy_front(True), "block", "alloy_furnace_front_on.png")
+    write_png(machine_base(22), "block", "alloy_furnace_side.png")
+    write_png(crusher_top(), "block", "alloy_furnace_top.png")
+    write_png(sifter_front(False), "block", "sifter_front.png")
+    write_png(sifter_front(True), "block", "sifter_front_on.png")
+    write_png(machine_base(32), "block", "sifter_side.png")
+    write_png(sifter_front(False), "block", "sifter_top.png")
+    write_png(collector_top(), "block", "collector_top.png")
+    write_png(collector_side(), "block", "collector_side.png")
+    write_png(machine_base(43), "block", "collector_bottom.png")
+    for name, (rows, p) in V2_ITEMS.items():
+        write_png(from_ascii(rows, p), "item", f"{name}.png")
+    write_png(gui_alloy(), "gui", "alloy_furnace.png")
+    write_png(gui_sifter(), "gui", "sifter.png")
+    write_png(gui_collector(), "gui", "collector.png")
+
+    for b in V2_CUBES:
+        write_json(ASSETS, f"blockstates/{b}.json", {"variants": {"": {"model": r(f"block/{b}")}}})
+        write_json(ASSETS, f"models/block/{b}.json",
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": r(f"block/{b}")}})
+        write_json(ASSETS, f"models/item/{b}.json", {"parent": r(f"block/{b}")})
+    machine_models("alloy_furnace", "alloy_furnace_front", "alloy_furnace_front_on", "alloy_furnace_side", "alloy_furnace_top")
+    machine_models("sifter", "sifter_front", "sifter_front_on", "sifter_side", "sifter_top")
+    write_json(ASSETS, "blockstates/collector.json", {"variants": {"": {"model": r("block/collector")}}})
+    write_json(ASSETS, "models/block/collector.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": r("block/collector_top"), "bottom": r("block/collector_bottom"), "side": r("block/collector_side")}})
+    write_json(ASSETS, "models/item/collector.json", {"parent": r("block/collector")})
+    for item in V2_ITEMS:
+        parent = "minecraft:item/handheld" if item in V2_HANDHELD else "minecraft:item/generated"
+        write_json(ASSETS, f"models/item/{item}.json", {"parent": parent, "textures": {"layer0": r(f"item/{item}")}})
+
+
+def gem_ore_drop(block, item, min_c=1, max_c=1):
+    fns = []
+    if max_c > 1:
+        fns.append({"function": "minecraft:set_count",
+                    "count": {"type": "minecraft:uniform", "min": min_c, "max": max_c}})
+    fns += [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+            {"function": "minecraft:explosion_decay"}]
+    return {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{
+        "type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "name": r(block), "conditions": [{
+                "condition": "minecraft:match_tool",
+                "predicate": {"enchantments": [{"enchantment": "minecraft:silk_touch", "levels": {"min": 1}}]}}]},
+            {"type": "minecraft:item", "name": r(item), "functions": fns}]}]}]}
+
+
+def tag_add(ns, kind, name, values):
+    path = os.path.join(DATA, ns, "tags", kind, f"{name}.json")
+    current = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            current = json.load(f)["values"]
+    for v in values:
+        if v not in current:
+            current.append(v)
+    write_json(DATA, f"{ns}/tags/{kind}/{name}.json", {"replace": False, "values": current})
+
+
+def alloy(name, a, ca, b, cb, result, count=1, time=200):
+    def ing(x):
+        return {"tag": x[1:]} if x.startswith("#") else item_ref(x)
+    write_json(DATA, f"{MOD}/recipes/alloying/{name}.json", {
+        "type": r("alloying"),
+        "input_a": {"ingredient": ing(a), "count": ca},
+        "input_b": {"ingredient": ing(b), "count": cb},
+        "result": {"item": r(result) if ":" not in result else result, "count": count}, "time": time})
+
+
+def sifting(name, ingredient, results, time=100):
+    write_json(DATA, f"{MOD}/recipes/sifting/{name}.json", {
+        "type": r("sifting"), "ingredient": item_ref(ingredient), "time": time,
+        "results": [{"item": i if ":" in i else r(i), "count": c, "chance": ch} for (i, c, ch) in results]})
+
+
+def crushing(name, ingredient, result, count, time=160):
+    write_json(DATA, f"{MOD}/recipes/crushing/{name}.json", {
+        "type": r("crushing"), "ingredient": item_ref(ingredient),
+        "result": {"item": result if ":" in result else r(result), "count": count}, "time": time})
+
+
+def ore_feature(name, size, count, targets, height, biomes, step, discard=0.0):
+    write_json(DATA, f"{MOD}/worldgen/configured_feature/{name}.json", {
+        "type": "minecraft:ore", "config": {"size": size, "discard_chance_on_air_exposure": discard,
+                                            "targets": targets}})
+    write_json(DATA, f"{MOD}/worldgen/placed_feature/{name}.json", {
+        "feature": r(name), "placement": [
+            {"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
+            {"type": "minecraft:height_range", "height": height}, {"type": "minecraft:biome"}]})
+    write_json(DATA, f"{MOD}/forge/biome_modifier/add_{name}.json", {
+        "type": "forge:add_features", "biomes": biomes, "features": r(name), "step": step})
+
+
+def gen_v2_data():
+    base = f"{MOD}/loot_tables/blocks"
+    write_json(DATA, f"{base}/azurite_ore.json", gem_ore_drop("azurite_ore", "azurite", 1, 2))
+    write_json(DATA, f"{base}/deepslate_azurite_ore.json", gem_ore_drop("deepslate_azurite_ore", "azurite", 1, 2))
+    write_json(DATA, f"{base}/ignium_ore.json", gem_ore_drop("ignium_ore", "ignium_crystal"))
+    write_json(DATA, f"{base}/nebulite_ore.json", gem_ore_drop("nebulite_ore", "nebulite_shard"))
+    for b in ("azurite_block", "ignium_block", "nebulite_block", "alloy_furnace", "sifter", "collector"):
+        write_json(DATA, f"{base}/{b}.json", self_drop(b))
+
+    # Compression 9 <-> 1 (le bloc d'Ignium brûle exactement 9x le cristal : aucun gain possible)
+    for item, block in (("azurite", "azurite_block"), ("ignium_crystal", "ignium_block"),
+                        ("nebulite_shard", "nebulite_block")):
+        shaped(block, ["XXX", "XXX", "XXX"], {"X": item}, block)
+        shapeless(f"{item}_from_block", [block], item, 9)
+    for kind in ("smelting", "blasting"):
+        cooking("azurite_from_ore", "azurite_ore", "azurite", 0.7, kind)
+        cooking("azurite_from_deepslate_ore", "deepslate_azurite_ore", "azurite", 0.7, kind)
+        cooking("ignium_crystal_from_ore", "ignium_ore", "ignium_crystal", 0.7, kind)
+        cooking("nebulite_shard_from_ore", "nebulite_ore", "nebulite_shard", 1.0, kind)
+
+    shaped("azurite_circuit", [" R ", "AGA", " R "],
+           {"R": "minecraft:redstone", "A": "azurite", "G": "minecraft:gold_ingot"}, "azurite_circuit", 2)
+    shaped("alloy_furnace", ["NNN", "CFC", "NIN"],
+           {"N": "minecraft:nether_bricks", "C": "azurite_circuit", "F": "minecraft:furnace",
+            "I": "ignium_crystal"}, "alloy_furnace")
+    shaped("sifter", ["SSS", "CBC", "III"],
+           {"S": "minecraft:string", "C": "azurite_circuit", "B": "minecraft:barrel",
+            "I": "ignisteel_ingot"}, "sifter")
+    shaped("collector", [" H ", "ICI", "IEI"],
+           {"H": "minecraft:hopper", "I": "ignisteel_ingot", "C": "azurite_circuit",
+            "E": "minecraft:ender_pearl"}, "collector")
+    shaped("infused_crystalium_sword", ["X", "X", "W"],
+           {"X": "infused_crystalium_ingot", "W": "crystalium_sword"}, "infused_crystalium_sword")
+
+    # Fonderie
+    alloy("infused_crystalium_ingot", "crystalium_ingot", 1, "nebulite_shard", 2, "infused_crystalium_ingot", time=300)
+    alloy("ignisteel_ingot", "minecraft:iron_ingot", 1, "ignium_crystal", 1, "ignisteel_ingot")
+    alloy("reinforced_obsidian", "minecraft:obsidian", 1, "crystalium_nugget", 3, "reinforced_obsidian")
+
+    # Tamiseur (max 4 résultats)
+    sifting("gravel", "minecraft:gravel", [("minecraft:flint", 1, 0.25), ("minecraft:iron_nugget", 2, 0.2),
+                                           ("azurite", 1, 0.05), ("crystalium_nugget", 1, 0.005)])
+    sifting("sand", "minecraft:sand", [("minecraft:clay_ball", 1, 0.2), ("minecraft:gold_nugget", 1, 0.12),
+                                       ("azurite", 1, 0.03), ("minecraft:cactus", 1, 0.02)])
+    sifting("soul_sand", "minecraft:soul_sand", [("minecraft:quartz", 1, 0.25), ("minecraft:gold_nugget", 2, 0.1),
+                                                 ("ignium_crystal", 1, 0.04), ("minecraft:nether_wart", 1, 0.05)])
+
+    # Broyeur (aucune boucle : rien ne redevient pierre/minerai)
+    crushing("cobblestone", "minecraft:cobblestone", "minecraft:gravel", 1, 100)
+    crushing("gravel", "minecraft:gravel", "minecraft:sand", 1, 100)
+    crushing("azurite_ore", "azurite_ore", "azurite", 3)
+    crushing("deepslate_azurite_ore", "deepslate_azurite_ore", "azurite", 3)
+    crushing("ignium_ore", "ignium_ore", "ignium_crystal", 2)
+    crushing("nebulite_ore", "nebulite_ore", "nebulite_shard", 2)
+    crushing("blaze_rod", "minecraft:blaze_rod", "minecraft:blaze_powder", 3, 100)
+
+    # Tags
+    tag_add("minecraft", "blocks", "mineable/pickaxe", [r(b) for b in V2_CUBES] +
+            [r("alloy_furnace"), r("sifter"), r("collector")])
+    tag_add("minecraft", "blocks", "needs_iron_tool",
+            [r(b) for b in ("azurite_ore", "deepslate_azurite_ore", "ignium_ore", "azurite_block", "ignium_block",
+                            "alloy_furnace", "sifter", "collector")])
+    tag_add("minecraft", "blocks", "needs_diamond_tool", [r("nebulite_ore"), r("nebulite_block")])
+    tag_add("minecraft", "blocks", "beacon_base_blocks", [r("azurite_block"), r("nebulite_block")])
+    tag_add("minecraft", "items", "beacon_payment_items", [r("azurite")])
+    for name, blocks in (("azurite", ["azurite_ore", "deepslate_azurite_ore"]), ("ignium", ["ignium_ore"]),
+                         ("nebulite", ["nebulite_ore"])):
+        tag_add("forge", "blocks", "ores", [r(b) for b in blocks])
+        tag_add("forge", "blocks", f"ores/{name}", [r(b) for b in blocks])
+        tag_add("forge", "items", f"ores/{name}", [r(b) for b in blocks])
+    tag_add("forge", "items", "gems/azurite", [r("azurite")])
+    tag_add("forge", "items", "gems/ignium", [r("ignium_crystal")])
+    tag_add("forge", "items", "gems/nebulite", [r("nebulite_shard")])
+    tag_add("forge", "items", "ingots/ignisteel", [r("ignisteel_ingot")])
+    tag_add("forge", "items", "ingots/infused_crystalium", [r("infused_crystalium_ingot")])
+
+    # Worldgen
+    ore_feature("azurite_ore", 7, 6, [
+        {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
+         "state": {"Name": r("azurite_ore")}},
+        {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
+         "state": {"Name": r("deepslate_azurite_ore")}}],
+        {"type": "minecraft:uniform", "min_inclusive": {"absolute": -32}, "max_inclusive": {"absolute": 64}},
+        "#minecraft:is_overworld", "underground_ores", 0.2)
+    ore_feature("ignium_ore", 5, 8, [
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:netherrack"},
+         "state": {"Name": r("ignium_ore")}}],
+        {"type": "minecraft:uniform", "min_inclusive": {"absolute": 10}, "max_inclusive": {"absolute": 117}},
+        "#minecraft:is_nether", "underground_decoration")
+    ore_feature("nebulite_ore", 3, 5, [
+        {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:end_stone"},
+         "state": {"Name": r("nebulite_ore")}}],
+        {"type": "minecraft:uniform", "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 80}},
+        "#minecraft:is_end", "underground_ores", 0.5)
+
+
+LANG.update({
+    "block.crystalium.azurite_ore": ("Azurite Ore", "Minerai d'Azurite"),
+    "block.crystalium.deepslate_azurite_ore": ("Deepslate Azurite Ore", "Minerai d'Azurite des abîmes"),
+    "block.crystalium.ignium_ore": ("Ignium Ore", "Minerai d'Ignium"),
+    "block.crystalium.nebulite_ore": ("Nebulite Ore", "Minerai de Nébulite"),
+    "block.crystalium.azurite_block": ("Block of Azurite", "Bloc d'Azurite"),
+    "block.crystalium.ignium_block": ("Block of Ignium", "Bloc d'Ignium"),
+    "block.crystalium.nebulite_block": ("Block of Nebulite", "Bloc de Nébulite"),
+    "block.crystalium.alloy_furnace": ("Alloy Furnace", "Fonderie"),
+    "block.crystalium.sifter": ("Sifter", "Tamiseur"),
+    "block.crystalium.collector": ("Collector", "Collecteur"),
+    "item.crystalium.azurite": ("Azurite", "Azurite"),
+    "item.crystalium.azurite_circuit": ("Azurite Circuit", "Circuit en Azurite"),
+    "item.crystalium.ignium_crystal": ("Ignium Crystal", "Cristal d'Ignium"),
+    "item.crystalium.nebulite_shard": ("Nebulite Shard", "Éclat de Nébulite"),
+    "item.crystalium.ignisteel_ingot": ("Ignisteel Ingot", "Lingot d'Ignacier"),
+    "item.crystalium.infused_crystalium_ingot": ("Infused Crystalium Ingot", "Lingot de Crystalium infusé"),
+    "item.crystalium.infused_crystalium_sword": ("Infused Crystalium Sword", "Épée en Crystalium infusé"),
+    "container.crystalium.alloy_furnace": ("Alloy Furnace", "Fonderie"),
+    "container.crystalium.sifter": ("Sifter", "Tamiseur"),
+    "container.crystalium.collector": ("Collector", "Collecteur"),
+    "tooltip.crystalium.infused_sword": ("Sets the target on fire", "Enflamme la cible"),
+})
+
+
 if __name__ == "__main__":
     gen_textures()
     gen_models()
@@ -1005,5 +1508,7 @@ if __name__ == "__main__":
     gen_recipes()
     gen_tags()
     gen_worldgen()
+    gen_v2_textures_models()
+    gen_v2_data()
     gen_lang()
     print("Ressources générées dans", os.path.normpath(ROOT))

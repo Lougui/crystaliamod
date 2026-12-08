@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "crystalium:block/collector_top",
+    "bottom": "crystalium:block/collector_bottom",
+    "side": "crystalium:block/collector_side"
+  }
+}

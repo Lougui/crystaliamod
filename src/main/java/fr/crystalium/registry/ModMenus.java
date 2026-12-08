@@ -1,8 +1,7 @@
 package fr.crystalium.registry;
 
 import fr.crystalium.CrystaliumMod;
-import fr.crystalium.menu.BackpackMenu;
-import fr.crystalium.menu.CrusherMenu;
+import fr.crystalium.menu.*;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.registries.DeferredRegister;
@@ -17,6 +16,13 @@ public final class ModMenus {
 
     public static final RegistryObject<MenuType<BackpackMenu>> BACKPACK = MENUS.register("backpack",
             () -> IForgeMenuType.create(BackpackMenu::new));
+
+    public static final RegistryObject<MenuType<AlloyFurnaceMenu>> ALLOY_FURNACE = MENUS.register("alloy_furnace",
+            () -> IForgeMenuType.create(AlloyFurnaceMenu::new));
+    public static final RegistryObject<MenuType<SifterMenu>> SIFTER = MENUS.register("sifter",
+            () -> IForgeMenuType.create(SifterMenu::new));
+    public static final RegistryObject<MenuType<CollectorMenu>> COLLECTOR = MENUS.register("collector",
+            () -> IForgeMenuType.create(CollectorMenu::new));
 
     private ModMenus() {}
 }

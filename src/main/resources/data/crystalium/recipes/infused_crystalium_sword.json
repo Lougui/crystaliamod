@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "X",
+    "X",
+    "W"
+  ],
+  "key": {
+    "X": {
+      "item": "crystalium:infused_crystalium_ingot"
+    },
+    "W": {
+      "item": "crystalium:crystalium_sword"
+    }
+  },
+  "result": {
+    "item": "crystalium:infused_crystalium_sword",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "crystalium:nebulite_block"
+    }
+  ],
+  "result": {
+    "item": "crystalium:nebulite_shard",
+    "count": 9
+  }
+}

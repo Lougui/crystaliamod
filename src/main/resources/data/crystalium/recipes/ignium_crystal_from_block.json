@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "crystalium:ignium_block"
+    }
+  ],
+  "result": {
+    "item": "crystalium:ignium_crystal",
+    "count": 9
+  }
+}

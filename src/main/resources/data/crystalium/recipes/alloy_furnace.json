@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "CFC",
+    "NIN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:nether_bricks"
+    },
+    "C": {
+      "item": "crystalium:azurite_circuit"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "crystalium:ignium_crystal"
+    }
+  },
+  "result": {
+    "item": "crystalium:alloy_furnace",
+    "count": 1
+  }
+}

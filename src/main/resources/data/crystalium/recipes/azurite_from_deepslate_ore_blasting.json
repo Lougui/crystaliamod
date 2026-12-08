@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "crystalium:deepslate_azurite_ore"
+  },
+  "result": "crystalium:azurite",
+  "experience": 0.7,
+  "cookingtime": 100
+}

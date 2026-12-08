@@ -1,6 +1,8 @@
 package fr.crystalium.client;
 
 import fr.crystalium.CrystaliumMod;
+import fr.crystalium.menu.AbstractMachineMenu;
+import net.minecraft.world.inventory.MenuType;
 import fr.crystalium.registry.ModEntities;
 import fr.crystalium.registry.ModMenus;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -15,9 +17,16 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            MenuScreens.register(ModMenus.CRUSHER.get(), CrusherScreen::new);
+            machine(ModMenus.CRUSHER.get(), "crusher", 56, 36, 79, 34);
+            machine(ModMenus.ALLOY_FURNACE.get(), "alloy_furnace", 47, 36, 79, 34);
+            machine(ModMenus.SIFTER.get(), "sifter", 56, 36, 82, 34);
+            MenuScreens.register(ModMenus.COLLECTOR.get(), CollectorScreen::new);
             MenuScreens.register(ModMenus.BACKPACK.get(), BackpackScreen::new);
         });
+    }
+
+    private static <M extends AbstractMachineMenu> void machine(MenuType<M> type, String tex, int fx, int fy, int ax, int ay) {
+        MenuScreens.<M, MachineScreen<M>>register(type, (m, i, t) -> new MachineScreen<>(m, i, t, tex, fx, fy, ax, ay));
     }
 
     @SubscribeEvent

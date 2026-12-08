@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "crystalium:nebulite_shard"
+    }
+  },
+  "result": {
+    "item": "crystalium:nebulite_block",
+    "count": 1
+  }
+}

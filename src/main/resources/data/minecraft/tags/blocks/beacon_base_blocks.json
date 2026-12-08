@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "crystalium:crystalium_block"
+    "crystalium:crystalium_block",
+    "crystalium:azurite_block",
+    "crystalium:nebulite_block"
   ]
 }

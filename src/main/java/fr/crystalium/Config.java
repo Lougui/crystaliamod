@@ -13,6 +13,8 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue OBSIDIAN_HITS_VANILLA;
     public static final ForgeConfigSpec.IntValue OBSIDIAN_HITS_CRYSTALIUM_TNT;
     public static final ForgeConfigSpec.BooleanValue BACKPACK_ENABLED;
+    public static final ForgeConfigSpec.IntValue COLLECTOR_RADIUS;
+    public static final ForgeConfigSpec.BooleanValue COLLECTOR_SAME_CHUNK;
 
     static {
         B.push("hammer");
@@ -44,6 +46,14 @@ public final class Config {
         B.push("backpack");
         BACKPACK_ENABLED = B.comment("Autorise l'ouverture des sacoches (mettre à false en urgence si un problème est détecté).")
                 .define("enabled", true);
+        B.pop();
+
+        B.push("collector");
+        COLLECTOR_RADIUS = B.comment("Rayon de collecte du collecteur (en blocs).")
+                .defineInRange("radius", 4, 1, 8);
+        COLLECTOR_SAME_CHUNK = B.comment("Limite la collecte au chunk du collecteur.",
+                        "Empêche de voler les drops d'une base voisine (claim) à travers un mur.")
+                .define("sameChunkOnly", true);
         B.pop();
     }
 

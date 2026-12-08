@@ -1,0 +1,29 @@
+{
+  "type": "crystalium:sifting",
+  "ingredient": {
+    "item": "minecraft:sand"
+  },
+  "time": 100,
+  "results": [
+    {
+      "item": "minecraft:clay_ball",
+      "count": 1,
+      "chance": 0.2
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 1,
+      "chance": 0.12
+    },
+    {
+      "item": "crystalium:azurite",
+      "count": 1,
+      "chance": 0.03
+    },
+    {
+      "item": "minecraft:cactus",
+      "count": 1,
+      "chance": 0.02
+    }
+  ]
+}

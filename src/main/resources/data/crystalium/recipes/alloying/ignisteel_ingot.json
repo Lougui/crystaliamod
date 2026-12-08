@@ -1,0 +1,20 @@
+{
+  "type": "crystalium:alloying",
+  "input_a": {
+    "ingredient": {
+      "item": "minecraft:iron_ingot"
+    },
+    "count": 1
+  },
+  "input_b": {
+    "ingredient": {
+      "item": "crystalium:ignium_crystal"
+    },
+    "count": 1
+  },
+  "result": {
+    "item": "crystalium:ignisteel_ingot",
+    "count": 1
+  },
+  "time": 200
+}

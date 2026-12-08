@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "crystalium:ignium_crystal"
+    }
+  },
+  "result": {
+    "item": "crystalium:ignium_block",
+    "count": 1
+  }
+}

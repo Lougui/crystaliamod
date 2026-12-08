@@ -22,6 +22,16 @@ public final class ModItems {
     public static final RegistryObject<Item> CRYSTALIUM_INGOT = simple("crystalium_ingot");
     public static final RegistryObject<Item> CRYSTALIUM_NUGGET = simple("crystalium_nugget");
 
+    public static final RegistryObject<Item> AZURITE = simple("azurite");
+    public static final RegistryObject<Item> AZURITE_CIRCUIT = simple("azurite_circuit");
+    public static final RegistryObject<Item> IGNIUM_CRYSTAL = ITEMS.register("ignium_crystal",
+            () -> new FuelItem(new Item.Properties(), 3200));
+    public static final RegistryObject<Item> NEBULITE_SHARD = ITEMS.register("nebulite_shard",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> IGNISTEEL_INGOT = simple("ignisteel_ingot");
+    public static final RegistryObject<Item> INFUSED_CRYSTALIUM_INGOT = ITEMS.register("infused_crystalium_ingot",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
+
     // --- Blocs ---
     public static final RegistryObject<Item> CRYSTALIUM_ORE = block(ModBlocks.CRYSTALIUM_ORE);
     public static final RegistryObject<Item> DEEPSLATE_CRYSTALIUM_ORE = block(ModBlocks.DEEPSLATE_CRYSTALIUM_ORE);
@@ -30,6 +40,17 @@ public final class ModItems {
     public static final RegistryObject<Item> REINFORCED_OBSIDIAN = block(ModBlocks.REINFORCED_OBSIDIAN);
     public static final RegistryObject<Item> CRYSTALIUM_TNT = block(ModBlocks.CRYSTALIUM_TNT);
     public static final RegistryObject<Item> CRUSHER = block(ModBlocks.CRUSHER);
+    public static final RegistryObject<Item> ALLOY_FURNACE = block(ModBlocks.ALLOY_FURNACE);
+    public static final RegistryObject<Item> SIFTER = block(ModBlocks.SIFTER);
+    public static final RegistryObject<Item> COLLECTOR = block(ModBlocks.COLLECTOR);
+    public static final RegistryObject<Item> AZURITE_ORE = block(ModBlocks.AZURITE_ORE);
+    public static final RegistryObject<Item> DEEPSLATE_AZURITE_ORE = block(ModBlocks.DEEPSLATE_AZURITE_ORE);
+    public static final RegistryObject<Item> IGNIUM_ORE = block(ModBlocks.IGNIUM_ORE);
+    public static final RegistryObject<Item> NEBULITE_ORE = block(ModBlocks.NEBULITE_ORE);
+    public static final RegistryObject<Item> AZURITE_BLOCK = block(ModBlocks.AZURITE_BLOCK);
+    public static final RegistryObject<Item> IGNIUM_BLOCK = ITEMS.register("ignium_block",
+            () -> new FuelBlockItem(ModBlocks.IGNIUM_BLOCK.get(), new Item.Properties(), 3200 * 9));
+    public static final RegistryObject<Item> NEBULITE_BLOCK = block(ModBlocks.NEBULITE_BLOCK);
 
     // --- Outils ---
     public static final RegistryObject<Item> CRYSTALIUM_SWORD = ITEMS.register("crystalium_sword",
@@ -45,6 +66,9 @@ public final class ModItems {
     public static final RegistryObject<Item> CRYSTALIUM_HAMMER = ITEMS.register("crystalium_hammer",
             () -> new HammerItem(ModTiers.CRYSTALIUM, 4, -3.2F,
                     new Item.Properties().fireResistant().durability(ModTiers.CRYSTALIUM.getUses() * 3)));
+
+    public static final RegistryObject<Item> INFUSED_CRYSTALIUM_SWORD = ITEMS.register("infused_crystalium_sword",
+            () -> new InfusedSwordItem(ModTiers.INFUSED, 3, -2.4F, new Item.Properties().fireResistant().rarity(Rarity.EPIC)));
 
     // --- Armure ---
     public static final RegistryObject<Item> CRYSTALIUM_HELMET = armor("crystalium_helmet", ArmorItem.Type.HELMET);

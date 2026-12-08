@@ -1,7 +1,6 @@
 package fr.crystalium.block;
 
-import fr.crystalium.blockentity.CrusherBlockEntity;
-import fr.crystalium.registry.ModBlockEntities;
+import fr.crystalium.blockentity.AbstractMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,12 +22,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-public class CrusherBlock extends BaseEntityBlock {
+import java.util.function.Supplier;
+
+/** Bloc générique des machines à combustible (orientable, s'allume quand il brûle). */
+public class MachineBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    public CrusherBlock(Properties props) {
+    private final Supplier<? extends BlockEntityType<? extends AbstractMachineBlockEntity>> type;
+
+    public MachineBlock(Properties props, Supplier<? extends BlockEntityType<? extends AbstractMachineBlockEntity>> type) {
         super(props);
+        this.type = type;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
@@ -48,32 +53,28 @@ public class CrusherBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new CrusherBlockEntity(pos, state);
+        return type.get().create(pos, state);
     }
 
     @Override
-    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.CRUSHER.get(), CrusherBlockEntity::serverTick);
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> t) {
+        if (level.isClientSide || t != type.get()) return null;
+        return (l, p, s, be) -> ((AbstractMachineBlockEntity) be).serverTick(l, p, s);
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof CrusherBlockEntity be) {
+        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity be) {
             NetworkHooks.openScreen(sp, be, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /**
-     * Le contenu est DÉPLACÉ hors de la machine (drop puis vidage), jamais copié :
-     * si un joueur avait encore le menu ouvert, il ne verrait plus rien à récupérer.
-     */
+    /** Contenu déplacé hors de la machine (drop puis vidage), jamais copié. */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof CrusherBlockEntity be) {
-                be.dropAndClearContents();
-            }
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity be) {
+            be.dropAndClearContents();
         }
         super.onRemove(state, level, pos, newState, moved);
     }

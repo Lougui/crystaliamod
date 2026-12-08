@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "crystalium:block/alloy_furnace_top",
+    "front": "crystalium:block/alloy_furnace_front",
+    "side": "crystalium:block/alloy_furnace_side"
+  }
+}

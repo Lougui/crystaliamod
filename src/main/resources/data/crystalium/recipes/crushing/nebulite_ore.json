@@ -1,0 +1,11 @@
+{
+  "type": "crystalium:crushing",
+  "ingredient": {
+    "item": "crystalium:nebulite_ore"
+  },
+  "result": {
+    "item": "crystalium:nebulite_shard",
+    "count": 2
+  },
+  "time": 160
+}

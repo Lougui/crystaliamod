@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "crystalium:crusher"
+    "crystalium:crusher",
+    "crystalium:azurite_ore",
+    "crystalium:deepslate_azurite_ore",
+    "crystalium:ignium_ore",
+    "crystalium:azurite_block",
+    "crystalium:ignium_block",
+    "crystalium:alloy_furnace",
+    "crystalium:sifter",
+    "crystalium:collector"
   ]
 }

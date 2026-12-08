@@ -1,0 +1,11 @@
+{
+  "type": "crystalium:crushing",
+  "ingredient": {
+    "item": "crystalium:deepslate_azurite_ore"
+  },
+  "result": {
+    "item": "crystalium:azurite",
+    "count": 3
+  },
+  "time": 160
+}

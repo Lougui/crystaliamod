@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "crystalium:crystalium_ingot"
+    "crystalium:crystalium_ingot",
+    "crystalium:azurite"
   ]
 }
