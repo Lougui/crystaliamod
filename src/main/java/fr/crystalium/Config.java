@@ -1,0 +1,53 @@
+package fr.crystalium;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** Configuration serveur (world/serverconfig/crystalium-server.toml), synchronisée aux clients. */
+public final class Config {
+    private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();
+
+    public static final ForgeConfigSpec.BooleanValue HAMMER_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue HAMMER_HARDNESS_RATIO;
+    public static final ForgeConfigSpec.BooleanValue ARMOR_SET_BONUS;
+    public static final ForgeConfigSpec.IntValue APPLE_COOLDOWN_SECONDS;
+    public static final ForgeConfigSpec.IntValue OBSIDIAN_HITS_VANILLA;
+    public static final ForgeConfigSpec.IntValue OBSIDIAN_HITS_CRYSTALIUM_TNT;
+    public static final ForgeConfigSpec.BooleanValue BACKPACK_ENABLED;
+
+    static {
+        B.push("hammer");
+        HAMMER_ENABLED = B.comment("Active le minage 3x3 du marteau en Crystalium.")
+                .define("enabled", true);
+        HAMMER_HARDNESS_RATIO = B.comment("Un bloc autour du centre n'est cassé que si sa dureté <= dureté du centre * ce ratio.",
+                        "Empêche de casser de l'obsidienne en visant de la terre.")
+                .defineInRange("hardnessRatio", 2.0D, 1.0D, 10.0D);
+        B.pop();
+
+        B.push("armor");
+        ARMOR_SET_BONUS = B.comment("Armure complète en Crystalium : Célérité I + Vitesse I.")
+                .define("setBonus", true);
+        B.pop();
+
+        B.push("apple");
+        APPLE_COOLDOWN_SECONDS = B.comment("Cooldown (secondes) de la pomme en Crystalium.")
+                .defineInRange("cooldownSeconds", 30, 0, 3600);
+        B.pop();
+
+        B.push("raid");
+        OBSIDIAN_HITS_VANILLA = B.comment("Dégâts infligés à l'obsidienne renforcée par une explosion normale (TNT, creeper...).",
+                        "L'obsidienne renforcée casse au 4e point de dégât.")
+                .defineInRange("vanillaExplosionHits", 1, 0, 4);
+        OBSIDIAN_HITS_CRYSTALIUM_TNT = B.comment("Dégâts infligés par la TNT en Crystalium.")
+                .defineInRange("crystaliumTntHits", 2, 0, 4);
+        B.pop();
+
+        B.push("backpack");
+        BACKPACK_ENABLED = B.comment("Autorise l'ouverture des sacoches (mettre à false en urgence si un problème est détecté).")
+                .define("enabled", true);
+        B.pop();
+    }
+
+    public static final ForgeConfigSpec SPEC = B.build();
+
+    private Config() {}
+}

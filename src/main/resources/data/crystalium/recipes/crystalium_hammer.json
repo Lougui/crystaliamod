@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BSB",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "crystalium:crystalium_block"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "crystalium:crystalium_hammer",
+    "count": 1
+  }
+}

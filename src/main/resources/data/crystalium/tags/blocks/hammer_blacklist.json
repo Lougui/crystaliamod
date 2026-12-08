@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "crystalium:reinforced_obsidian",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:respawn_anchor",
+    "minecraft:ancient_debris",
+    "minecraft:spawner",
+    "minecraft:budding_amethyst"
+  ]
+}

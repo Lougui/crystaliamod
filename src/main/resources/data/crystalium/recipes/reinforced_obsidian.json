@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OIO",
+    "IOI",
+    "OIO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "I": {
+      "item": "crystalium:crystalium_ingot"
+    }
+  },
+  "result": {
+    "item": "crystalium:reinforced_obsidian",
+    "count": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "crystalium:crystalium_ore",
+    "crystalium:deepslate_crystalium_ore",
+    "crystalium:crystalium_block",
+    "crystalium:raw_crystalium_block",
+    "crystalium:reinforced_obsidian"
+  ]
+}

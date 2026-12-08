@@ -1,0 +1,11 @@
+{
+  "type": "crystalium:crushing",
+  "ingredient": {
+    "item": "crystalium:raw_crystalium"
+  },
+  "result": {
+    "item": "crystalium:crystalium_dust",
+    "count": 2
+  },
+  "time": 160
+}

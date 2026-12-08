@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "crystalium:crystalium_nugget"
+    }
+  },
+  "result": {
+    "item": "crystalium:crystalium_ingot",
+    "count": 1
+  }
+}

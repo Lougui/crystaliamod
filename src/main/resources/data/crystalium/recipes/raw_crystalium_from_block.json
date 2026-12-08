@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "crystalium:raw_crystalium_block"
+    }
+  ],
+  "result": {
+    "item": "crystalium:raw_crystalium",
+    "count": 9
+  }
+}

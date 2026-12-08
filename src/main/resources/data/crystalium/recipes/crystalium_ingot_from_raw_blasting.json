@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "crystalium:raw_crystalium"
+  },
+  "result": "crystalium:crystalium_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

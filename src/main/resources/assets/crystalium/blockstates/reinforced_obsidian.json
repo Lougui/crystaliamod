@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "cracks=0": {
+      "model": "crystalium:block/reinforced_obsidian_0"
+    },
+    "cracks=1": {
+      "model": "crystalium:block/reinforced_obsidian_1"
+    },
+    "cracks=2": {
+      "model": "crystalium:block/reinforced_obsidian_2"
+    },
+    "cracks=3": {
+      "model": "crystalium:block/reinforced_obsidian_3"
+    }
+  }
+}

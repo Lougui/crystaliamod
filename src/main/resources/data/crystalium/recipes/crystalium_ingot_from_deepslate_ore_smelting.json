@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "crystalium:deepslate_crystalium_ore"
+  },
+  "result": "crystalium:crystalium_ingot",
+  "experience": 1.0,
+  "cookingtime": 200
+}
