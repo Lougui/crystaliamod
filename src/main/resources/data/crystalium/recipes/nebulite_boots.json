@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "crystalium:nebulite_ingot"
+    }
+  },
+  "result": {
+    "item": "crystalium:nebulite_boots",
+    "count": 1
+  }
+}

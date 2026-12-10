@@ -1,6 +1,6 @@
 {
   "type": "forge:add_features",
-  "biomes": "#minecraft:is_end",
+  "biomes": "#minecraft:is_overworld",
   "features": "crystalium:nebulite_ore",
   "step": "underground_ores"
 }

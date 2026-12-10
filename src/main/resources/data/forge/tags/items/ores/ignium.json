@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "crystalium:ignium_ore"
+    "crystalium:ignium_ore",
+    "crystalium:deepslate_ignium_ore",
+    "crystalium:nether_ignium_ore"
   ]
 }

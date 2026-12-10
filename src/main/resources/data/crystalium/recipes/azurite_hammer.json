@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "ISI",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "crystalium:azurite_block"
+    },
+    "I": {
+      "item": "crystalium:azurite"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "crystalium:azurite_hammer",
+    "count": 1
+  }
+}

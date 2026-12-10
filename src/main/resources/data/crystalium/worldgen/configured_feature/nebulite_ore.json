@@ -1,16 +1,25 @@
 {
   "type": "minecraft:ore",
   "config": {
-    "size": 3,
+    "size": 4,
     "discard_chance_on_air_exposure": 0.5,
     "targets": [
       {
         "target": {
-          "predicate_type": "minecraft:block_match",
-          "block": "minecraft:end_stone"
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
         },
         "state": {
           "Name": "crystalium:nebulite_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        },
+        "state": {
+          "Name": "crystalium:deepslate_nebulite_ore"
         }
       }
     ]

@@ -55,6 +55,10 @@ public class AlloyRecipe implements Recipe<Container> {
     }
 
     public int getTime() { return time; }
+    public Ingredient getInputA() { return a; }
+    public Ingredient getInputB() { return b; }
+    public int getCountA() { return countA; }
+    public int getCountB() { return countB; }
     public ItemStack getResult() { return result.copy(); }
 
     @Override

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "CEC",
+    "III"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:redstone_torch"
+    },
+    "C": {
+      "item": "crystalium:azurite_circuit"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "I": {
+      "item": "crystalium:ignisteel_ingot"
+    }
+  },
+  "result": {
+    "item": "crystalium:base_detector",
+    "count": 1
+  }
+}

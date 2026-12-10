@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "crystalium:nebulite_ore"
+    "crystalium:nebulite_ore",
+    "crystalium:deepslate_nebulite_ore",
+    "crystalium:end_nebulite_ore"
   ]
 }

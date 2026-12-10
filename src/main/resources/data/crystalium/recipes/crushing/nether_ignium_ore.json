@@ -1,0 +1,11 @@
+{
+  "type": "crystalium:crushing",
+  "ingredient": {
+    "item": "crystalium:nether_ignium_ore"
+  },
+  "result": {
+    "item": "crystalium:ignium_crystal",
+    "count": 2
+  },
+  "time": 160
+}

@@ -4,11 +4,13 @@
     "crystalium:crusher",
     "crystalium:azurite_ore",
     "crystalium:deepslate_azurite_ore",
-    "crystalium:ignium_ore",
     "crystalium:azurite_block",
     "crystalium:ignium_block",
     "crystalium:alloy_furnace",
     "crystalium:sifter",
-    "crystalium:collector"
+    "crystalium:collector",
+    "crystalium:ignium_ore",
+    "crystalium:deepslate_ignium_ore",
+    "crystalium:nether_ignium_ore"
   ]
 }

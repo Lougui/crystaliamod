@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "ISI",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "crystalium:nebulite_block"
+    },
+    "I": {
+      "item": "crystalium:nebulite_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "crystalium:nebulite_hammer",
+    "count": 1
+  }
+}

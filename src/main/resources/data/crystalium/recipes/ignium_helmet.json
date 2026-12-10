@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "crystalium:ignisteel_ingot"
+    }
+  },
+  "result": {
+    "item": "crystalium:ignium_helmet",
+    "count": 1
+  }
+}

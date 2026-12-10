@@ -37,6 +37,7 @@ public class SiftingRecipe implements Recipe<Container> {
 
     public Ingredient getIngredient() { return ingredient; }
     public int getTime() { return time; }
+    public List<Drop> getDrops() { return List.copyOf(drops); }
 
     /** Tous les résultats possibles au maximum : sert à vérifier la place AVANT de tirer au sort. */
     public List<ItemStack> allPossible() {

@@ -117,6 +117,67 @@ Depuis la v1.1, ces règles sont dans une **classe de base commune** (`AbstractM
 
 Les effets sont courts (2 s) et rafraîchis chaque seconde. Retirer une pièce coupe le bonus presque immédiatement : impossible de garder Vitesse en changeant d'armure.
 
+## 7. Contenu v1.2
+
+### Marteaux (tous matériaux)
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 « La Fortune ne marche que sur le bloc du milieu » (bug classique) | Chaque bloc de la zone est cassé par `ServerPlayerGameMode#destroyBlock`, qui calcule les drops avec l'outil en main, donc avec ses enchantements. Testé avec Fortune III et Toucher de soie. |
+| 🧪 Marteau en Azurite sur du Crystalium | Le palier Azurite est sous le diamant : aucun drop, et le 3×3 ne s'active pas (le centre doit être récoltable). |
+
+### Bush d'XP
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Double récolte (double clic dans le même tick, deux joueurs, macro) | L'état repasse à « jeune » **avant** la création des orbes, et la récolte relit l'état réel du monde. La deuxième récolte ne trouve plus de bush mûr. |
+| Engrais / ferme à squelettes pour de l'XP accélérée | Le bush n'accepte pas l'engrais. |
+| 🧪 Casser un bush mûr pour gagner de l'XP ou plusieurs bushs | Le casser ne donne qu'un seul bush et aucune XP. Si le support est cassé, il tombe aussi en un seul item. |
+| Le pousser au piston | `PushReaction.DESTROY` : il tombe en un seul item. |
+| Multiplication infinie | 5 % de chance d'avoir un bush en plus par récolte, réglable à 0. C'est une culture, elle est censée pouvoir s'étendre. |
+
+### X-block
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Le réutiliser (le casser avant qu'il disparaisse) | Loot table vide : il ne rend rien. |
+| 🧪 S'en servir pour trouver les coffres d'une base | Il ne révèle que le tag `crystalium:xblock_reveals` (minerais et débris antiques), jamais une block entity. |
+| Le pousser au piston pour déplacer l'effet | `PushReaction.BLOCK`. |
+| Charger des chunks à distance | Seules les positions déjà chargées sont lues. |
+| Client modifié qui demande la liste | Le paquet ne va que du serveur vers **un** joueur, celui qui l'a posé. Le canal n'accepte aucun paquet venant du client. |
+
+Limite assumée : le joueur qui pose le X-block voit les minerais de la zone, y compris dans un claim voisin. Il ne voit jamais les coffres ni les machines.
+
+### Détecteur de base
+
+| Tentative | Ce qui se passe |
+|---|---|
+| Faire laguer le serveur ou scanner loin en chargeant des chunks | `getChunkNow` : un chunk non chargé est ignoré, jamais chargé. |
+| Localiser exactement la base | Seul un pourcentage est affiché, sans direction ni coordonnées. |
+
+### Ascenseur
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Se téléporter dans un mur ou un plafond | La destination doit avoir 2 blocs sans collision au-dessus d'elle. |
+| Poser un ascenseur sous une base ennemie pour arriver sur le sien | La source et la destination sont dans la même colonne, donc dans le même chunk. Un claim de faction couvre toute la hauteur du chunk : l'attaquant ne peut pas y poser son bloc. **Attention** : avec un système de claims qui ne protège pas toute la hauteur, ce n'est plus garanti. |
+| Spam de saut ou d'accroupissement | Cooldown, et descente sur front montant uniquement (il faut se relever pour redescendre). Tout est décidé côté serveur. |
+| Emmener un passager ou une monture | Refusé. |
+
+### Deltaplane
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Client modifié qui « tient » le deltaplane en chutant vite pour annuler les dégâts | Le serveur n'annule la distance de chute que si **lui** observe une descente lente (≤ 0,5 bloc/tick). En chute rapide, les dégâts s'appliquent. |
+
+### Bâtons d'effet et livres
+
+| Tentative | Ce qui se passe |
+|---|---|
+| 🧪 Ignorer la recharge d'un bâton | Recharge posée et vérifiée côté serveur, comme pour la pomme. |
+| 🧪 Récupérer le kit de départ plusieurs fois (reconnexion, mort) | Drapeau dans les données persistantes du joueur, posé **avant** le don. Il est conservé à la mort. |
+| Le livre de recettes | Écran 100 % client, en lecture seule : aucun paquet n'est envoyé au serveur. |
+
 ---
 
 ## Ce que je n'ai volontairement PAS ajouté

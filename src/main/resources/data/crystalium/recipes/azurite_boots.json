@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "crystalium:azurite"
+    }
+  },
+  "result": {
+    "item": "crystalium:azurite_boots",
+    "count": 1
+  }
+}

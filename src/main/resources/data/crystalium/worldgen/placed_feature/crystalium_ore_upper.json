@@ -2,8 +2,12 @@
   "feature": "crystalium:crystalium_ore",
   "placement": [
     {
+      "type": "minecraft:rarity_filter",
+      "chance": 5
+    },
+    {
       "type": "minecraft:count",
-      "count": 4
+      "count": 2
     },
     {
       "type": "minecraft:in_square"
@@ -11,12 +15,12 @@
     {
       "type": "minecraft:height_range",
       "height": {
-        "type": "minecraft:trapezoid",
+        "type": "minecraft:uniform",
         "min_inclusive": {
-          "above_bottom": -48
+          "absolute": 1
         },
         "max_inclusive": {
-          "absolute": 16
+          "absolute": 10
         }
       }
     },

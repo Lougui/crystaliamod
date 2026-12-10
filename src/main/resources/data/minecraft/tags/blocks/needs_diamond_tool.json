@@ -6,7 +6,9 @@
     "crystalium:crystalium_block",
     "crystalium:raw_crystalium_block",
     "crystalium:reinforced_obsidian",
+    "crystalium:nebulite_block",
     "crystalium:nebulite_ore",
-    "crystalium:nebulite_block"
+    "crystalium:deepslate_nebulite_ore",
+    "crystalium:end_nebulite_ore"
   ]
 }

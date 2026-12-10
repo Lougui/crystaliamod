@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "ISI",
+    " S "
+  ],
+  "key": {
+    "B": {
+      "item": "crystalium:ignium_block"
+    },
+    "I": {
+      "item": "crystalium:ignisteel_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "crystalium:ignium_hammer",
+    "count": 1
+  }
+}

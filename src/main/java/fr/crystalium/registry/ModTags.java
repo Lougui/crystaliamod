@@ -9,6 +9,11 @@ import net.minecraft.world.level.block.Block;
 
 public final class ModTags {
     public static final TagKey<Block> NEEDS_CRYSTALIUM_TOOL = block("needs_crystalium_tool");
+    public static final TagKey<Block> NEEDS_AZURITE_TOOL = block("needs_azurite_tool");
+    public static final TagKey<Block> NEEDS_IGNIUM_TOOL = block("needs_ignium_tool");
+    public static final TagKey<Block> NEEDS_NEBULITE_TOOL = block("needs_nebulite_tool");
+    /** Blocs mis en surbrillance par le X-block. */
+    public static final TagKey<Block> XBLOCK_REVEALS = block("xblock_reveals");
     /** Blocs que le marteau ne cassera jamais en zone (seulement en ciblage direct). */
     public static final TagKey<Block> HAMMER_BLACKLIST = block("hammer_blacklist");
     /** Items interdits dans la sacoche (en plus des shulkers / items qui contiennent un inventaire). */

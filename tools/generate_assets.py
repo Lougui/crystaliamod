@@ -552,7 +552,8 @@ HANDHELD = {"crystalium_sword", "crystalium_pickaxe", "crystalium_axe", "crystal
 # ---------------------------------------------------------------------------
 # Armure (64x32, layout "box UV" vanilla)
 # ---------------------------------------------------------------------------
-def box(img, u, v, w, h, d, rnd, visor=False):
+def box(img, u, v, w, h, d, rnd, visor=False, pal=None):
+    pal = pal or P
     """Remplit la zone UV d'un cube (w,h,d) avec un motif cristallin ombré."""
     # dessus / dessous
     rects = [
@@ -563,32 +564,32 @@ def box(img, u, v, w, h, d, rnd, visor=False):
         for y in range(y0, y0 + rh):
             for x in range(x0, x0 + rw):
                 edge = x in (x0, x0 + rw - 1) or y in (y0, y0 + rh - 1)
-                c = rnd.choice([P["M"], P["M"], P["L"], P["D"]])
+                c = rnd.choice([pal["M"], pal["M"], pal["L"], pal["D"]])
                 if edge:
-                    c = P["D"]
+                    c = pal["D"]
                 if (x + y) % 7 == 0 and not edge:
-                    c = P["W"]
+                    c = pal["W"]
                 img.putpixel((x, y), c)
         if visor and idx == 3:  # face avant du casque : visière
             for x in range(x0 + 1, x0 + rw - 1):
                 for y in range(y0 + 3, y0 + 5):
                     img.putpixel((x, y), (0, 0, 0, 0))
             for x in range(x0 + 1, x0 + rw - 1):
-                img.putpixel((x, y0 + 5), P["P"])
+                img.putpixel((x, y0 + 5), pal["P"])
 
 
-def armor_layers():
-    rnd = random.Random(42)
+def armor_layers(name="crystalium", pal=None, seed=42):
+    rnd = random.Random(seed)
     l1 = Image.new("RGBA", (64, 32))
-    box(l1, 0, 0, 8, 8, 8, rnd, visor=True)   # tête
-    box(l1, 16, 16, 8, 12, 4, rnd)            # torse
-    box(l1, 40, 16, 4, 12, 4, rnd)            # bras
-    box(l1, 0, 16, 4, 12, 4, rnd)             # jambes (bottes)
+    box(l1, 0, 0, 8, 8, 8, rnd, visor=True, pal=pal)   # tête
+    box(l1, 16, 16, 8, 12, 4, rnd, pal=pal)            # torse
+    box(l1, 40, 16, 4, 12, 4, rnd, pal=pal)            # bras
+    box(l1, 0, 16, 4, 12, 4, rnd, pal=pal)             # jambes (bottes)
     l2 = Image.new("RGBA", (64, 32))
-    box(l2, 16, 16, 8, 12, 4, rnd)            # ceinture
-    box(l2, 0, 16, 4, 12, 4, rnd)             # jambes
-    write_png(l1, "models", "armor", "crystalium_layer_1.png")
-    write_png(l2, "models", "armor", "crystalium_layer_2.png")
+    box(l2, 16, 16, 8, 12, 4, rnd, pal=pal)            # ceinture
+    box(l2, 0, 16, 4, 12, 4, rnd, pal=pal)             # jambes
+    write_png(l1, "models", "armor", f"{name}_layer_1.png")
+    write_png(l2, "models", "armor", f"{name}_layer_2.png")
 
 
 # ---------------------------------------------------------------------------
@@ -913,25 +914,36 @@ def gen_tags():
 
 
 def gen_worldgen():
+    """Crystalium : voir le calcul détaillé dans README.md (section Génération).
+    - abîmes (Y -64..0) : 5,33 filons de taille 4 par chunk ~= 21 blocs ~= 70 % du diamant (~30,7 blocs/chunk)
+    - Y 1..10 : 0,4 filon par chunk sur 10 couches = la MOITIÉ de la densité par couche des abîmes."""
     write_json(DATA, f"{MOD}/worldgen/configured_feature/crystalium_ore.json", {
         "type": "minecraft:ore", "config": {
-            "size": 4, "discard_chance_on_air_exposure": 0.6,
+            "size": 4, "discard_chance_on_air_exposure": 0.5,
             "targets": [
                 {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
                  "state": {"Name": r("crystalium_ore")}},
                 {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
                  "state": {"Name": r("deepslate_crystalium_ore")}}]}})
-    write_json(DATA, f"{MOD}/worldgen/placed_feature/crystalium_ore.json", {
+    write_json(DATA, f"{MOD}/worldgen/placed_feature/crystalium_ore_deep.json", {
         "feature": r("crystalium_ore"), "placement": [
-            {"type": "minecraft:count", "count": 4},
+            {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
+                {"data": 5, "weight": 2}, {"data": 6, "weight": 1}]}},
             {"type": "minecraft:in_square"},
             {"type": "minecraft:height_range", "height": {
-                "type": "minecraft:trapezoid", "min_inclusive": {"above_bottom": -48},
-                "max_inclusive": {"absolute": 16}}},
+                "type": "minecraft:uniform", "min_inclusive": {"absolute": -64}, "max_inclusive": {"absolute": 0}}},
+            {"type": "minecraft:biome"}]})
+    write_json(DATA, f"{MOD}/worldgen/placed_feature/crystalium_ore_upper.json", {
+        "feature": r("crystalium_ore"), "placement": [
+            {"type": "minecraft:rarity_filter", "chance": 5},
+            {"type": "minecraft:count", "count": 2},
+            {"type": "minecraft:in_square"},
+            {"type": "minecraft:height_range", "height": {
+                "type": "minecraft:uniform", "min_inclusive": {"absolute": 1}, "max_inclusive": {"absolute": 10}}},
             {"type": "minecraft:biome"}]})
     write_json(DATA, f"{MOD}/forge/biome_modifier/add_crystalium_ore.json", {
         "type": "forge:add_features", "biomes": "#minecraft:is_overworld",
-        "features": r("crystalium_ore"), "step": "underground_ores"})
+        "features": [r("crystalium_ore_deep"), r("crystalium_ore_upper")], "step": "underground_ores"})
 
 
 LANG = {
@@ -1274,15 +1286,15 @@ def machine_models(name, front, front_on, side, top):
     write_json(ASSETS, f"models/item/{name}.json", {"parent": r(f"block/{name}")})
 
 
-V2_CUBES = ["azurite_ore", "deepslate_azurite_ore", "ignium_ore", "nebulite_ore",
+V2_CUBES = ["azurite_ore", "deepslate_azurite_ore", "nether_ignium_ore", "end_nebulite_ore",
             "azurite_block", "ignium_block", "nebulite_block"]
 
 
 def gen_v2_textures_models():
     write_png(gem_ore(STONE, 51, AZ), "block", "azurite_ore.png")
     write_png(gem_ore(DEEPSLATE, 52, AZ), "block", "deepslate_azurite_ore.png")
-    write_png(gem_ore(NETHERRACK, 53, IG), "block", "ignium_ore.png")
-    write_png(gem_ore(END_STONE, 54, NE), "block", "nebulite_ore.png")
+    write_png(gem_ore(NETHERRACK, 53, IG), "block", "nether_ignium_ore.png")
+    write_png(gem_ore(END_STONE, 54, NE), "block", "end_nebulite_ore.png")
     write_png(storage_block(AZ, 61), "block", "azurite_block.png")
     write_png(storage_block(IG, 62), "block", "ignium_block.png")
     write_png(storage_block(NE, 63), "block", "nebulite_block.png")
@@ -1384,8 +1396,6 @@ def gen_v2_data():
     base = f"{MOD}/loot_tables/blocks"
     write_json(DATA, f"{base}/azurite_ore.json", gem_ore_drop("azurite_ore", "azurite", 1, 2))
     write_json(DATA, f"{base}/deepslate_azurite_ore.json", gem_ore_drop("deepslate_azurite_ore", "azurite", 1, 2))
-    write_json(DATA, f"{base}/ignium_ore.json", gem_ore_drop("ignium_ore", "ignium_crystal"))
-    write_json(DATA, f"{base}/nebulite_ore.json", gem_ore_drop("nebulite_ore", "nebulite_shard"))
     for b in ("azurite_block", "ignium_block", "nebulite_block", "alloy_furnace", "sifter", "collector"):
         write_json(DATA, f"{base}/{b}.json", self_drop(b))
 
@@ -1397,8 +1407,6 @@ def gen_v2_data():
     for kind in ("smelting", "blasting"):
         cooking("azurite_from_ore", "azurite_ore", "azurite", 0.7, kind)
         cooking("azurite_from_deepslate_ore", "deepslate_azurite_ore", "azurite", 0.7, kind)
-        cooking("ignium_crystal_from_ore", "ignium_ore", "ignium_crystal", 0.7, kind)
-        cooking("nebulite_shard_from_ore", "nebulite_ore", "nebulite_shard", 1.0, kind)
 
     shaped("azurite_circuit", [" R ", "AGA", " R "],
            {"R": "minecraft:redstone", "A": "azurite", "G": "minecraft:gold_ingot"}, "azurite_circuit", 2)
@@ -1432,21 +1440,18 @@ def gen_v2_data():
     crushing("gravel", "minecraft:gravel", "minecraft:sand", 1, 100)
     crushing("azurite_ore", "azurite_ore", "azurite", 3)
     crushing("deepslate_azurite_ore", "deepslate_azurite_ore", "azurite", 3)
-    crushing("ignium_ore", "ignium_ore", "ignium_crystal", 2)
-    crushing("nebulite_ore", "nebulite_ore", "nebulite_shard", 2)
     crushing("blaze_rod", "minecraft:blaze_rod", "minecraft:blaze_powder", 3, 100)
 
     # Tags
     tag_add("minecraft", "blocks", "mineable/pickaxe", [r(b) for b in V2_CUBES] +
             [r("alloy_furnace"), r("sifter"), r("collector")])
     tag_add("minecraft", "blocks", "needs_iron_tool",
-            [r(b) for b in ("azurite_ore", "deepslate_azurite_ore", "ignium_ore", "azurite_block", "ignium_block",
+            [r(b) for b in ("azurite_ore", "deepslate_azurite_ore", "azurite_block", "ignium_block",
                             "alloy_furnace", "sifter", "collector")])
-    tag_add("minecraft", "blocks", "needs_diamond_tool", [r("nebulite_ore"), r("nebulite_block")])
+    tag_add("minecraft", "blocks", "needs_diamond_tool", [r("nebulite_block")])
     tag_add("minecraft", "blocks", "beacon_base_blocks", [r("azurite_block"), r("nebulite_block")])
     tag_add("minecraft", "items", "beacon_payment_items", [r("azurite")])
-    for name, blocks in (("azurite", ["azurite_ore", "deepslate_azurite_ore"]), ("ignium", ["ignium_ore"]),
-                         ("nebulite", ["nebulite_ore"])):
+    for name, blocks in (("azurite", ["azurite_ore", "deepslate_azurite_ore"]),):
         tag_add("forge", "blocks", "ores", [r(b) for b in blocks])
         tag_add("forge", "blocks", f"ores/{name}", [r(b) for b in blocks])
         tag_add("forge", "items", f"ores/{name}", [r(b) for b in blocks])
@@ -1457,21 +1462,14 @@ def gen_v2_data():
     tag_add("forge", "items", "ingots/infused_crystalium", [r("infused_crystalium_ingot")])
 
     # Worldgen
-    ore_feature("azurite_ore", 7, 6, [
-        {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
-         "state": {"Name": r("azurite_ore")}},
-        {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
-         "state": {"Name": r("deepslate_azurite_ore")}}],
-        {"type": "minecraft:uniform", "min_inclusive": {"absolute": -32}, "max_inclusive": {"absolute": 64}},
-        "#minecraft:is_overworld", "underground_ores", 0.2)
-    ore_feature("ignium_ore", 5, 8, [
+    ore_feature("nether_ignium_ore", 5, 8, [
         {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:netherrack"},
-         "state": {"Name": r("ignium_ore")}}],
+         "state": {"Name": r("nether_ignium_ore")}}],
         {"type": "minecraft:uniform", "min_inclusive": {"absolute": 10}, "max_inclusive": {"absolute": 117}},
         "#minecraft:is_nether", "underground_decoration")
-    ore_feature("nebulite_ore", 3, 5, [
+    ore_feature("end_nebulite_ore", 3, 5, [
         {"target": {"predicate_type": "minecraft:block_match", "block": "minecraft:end_stone"},
-         "state": {"Name": r("nebulite_ore")}}],
+         "state": {"Name": r("end_nebulite_ore")}}],
         {"type": "minecraft:uniform", "min_inclusive": {"absolute": 0}, "max_inclusive": {"absolute": 80}},
         "#minecraft:is_end", "underground_ores", 0.5)
 
@@ -1480,7 +1478,11 @@ LANG.update({
     "block.crystalium.azurite_ore": ("Azurite Ore", "Minerai d'Azurite"),
     "block.crystalium.deepslate_azurite_ore": ("Deepslate Azurite Ore", "Minerai d'Azurite des abîmes"),
     "block.crystalium.ignium_ore": ("Ignium Ore", "Minerai d'Ignium"),
+    "block.crystalium.deepslate_ignium_ore": ("Deepslate Ignium Ore", "Minerai d'Ignium des abîmes"),
+    "block.crystalium.nether_ignium_ore": ("Nether Ignium Ore", "Minerai d'Ignium du Nether"),
     "block.crystalium.nebulite_ore": ("Nebulite Ore", "Minerai de Nébulite"),
+    "block.crystalium.deepslate_nebulite_ore": ("Deepslate Nebulite Ore", "Minerai de Nébulite des abîmes"),
+    "block.crystalium.end_nebulite_ore": ("End Nebulite Ore", "Minerai de Nébulite de l'End"),
     "block.crystalium.azurite_block": ("Block of Azurite", "Bloc d'Azurite"),
     "block.crystalium.ignium_block": ("Block of Ignium", "Bloc d'Ignium"),
     "block.crystalium.nebulite_block": ("Block of Nebulite", "Bloc de Nébulite"),
@@ -1501,7 +1503,441 @@ LANG.update({
 })
 
 
+# ===========================================================================
+# v1.2 : minerais pierre/deepslate partout, outils & armures, utilitaires, livres
+# ===========================================================================
+import shutil
+
+GENERATED_DIRS = [
+    os.path.join(ASSETS, "blockstates"), os.path.join(ASSETS, "models"), os.path.join(ASSETS, "textures"),
+    os.path.join(ASSETS, "lang"),
+    os.path.join(DATA, MOD, "loot_tables"), os.path.join(DATA, MOD, "recipes"), os.path.join(DATA, MOD, "worldgen"),
+    os.path.join(DATA, MOD, "forge"), os.path.join(DATA, MOD, "tags"),
+    os.path.join(DATA, "minecraft"), os.path.join(DATA, "forge"),
+]
+
+
+def clean():
+    """Supprime tout ce que ce script génère (évite les fichiers périmés). data/crystalium/structures est conservé."""
+    for d in GENERATED_DIRS:
+        if os.path.isdir(d):
+            shutil.rmtree(d)
+
+
+def mat_pal(base, accent, accent_dark):
+    p = dict(P)
+    for k in "KDMLW":
+        p[k] = base[k]
+    p["P"] = hexc(accent)
+    p["p"] = hexc(accent_dark)
+    return p
+
+
+MATERIALS = {
+    # nom : (palette, item de base, bloc de base, palette de couleur pour les lingots)
+    "azurite": mat_pal(AZ, "e8c547", "a8862a"),
+    "ignium": mat_pal(IG, "6a6f7a", "3d4048"),
+    "nebulite": mat_pal(NE, "7ff0ea", "27b9c4"),
+}
+MATERIAL_ITEM = {"azurite": "azurite", "ignium": "ignisteel_ingot", "nebulite": "nebulite_ingot"}
+MATERIAL_BLOCK = {"azurite": "azurite_block", "ignium": "ignium_block", "nebulite": "nebulite_block"}
+MATERIAL_FR = {"azurite": "Azurite", "ignium": "Ignium", "nebulite": "Nébulite"}
+MATERIAL_EN = {"azurite": "Azurite", "ignium": "Ignium", "nebulite": "Nebulite"}
+TOOLS = ["sword", "pickaxe", "axe", "shovel", "hoe", "hammer"]
+ARMOR = ["helmet", "chestplate", "leggings", "boots"]
+KIND_FR = {"sword": ("Épée", "f"), "pickaxe": ("Pioche", "f"), "axe": ("Hache", "f"), "shovel": ("Pelle", "f"),
+           "hoe": ("Houe", "f"), "hammer": ("Marteau", "m"), "helmet": ("Casque", "m"),
+           "chestplate": ("Plastron", "m"), "leggings": ("Jambières", "f"), "boots": ("Bottes", "f")}
+KIND_EN = {"sword": "Sword", "pickaxe": "Pickaxe", "axe": "Axe", "shovel": "Shovel", "hoe": "Hoe",
+           "hammer": "Hammer", "helmet": "Helmet", "chestplate": "Chestplate", "leggings": "Leggings",
+           "boots": "Boots"}
+
+STICK = [
+    "................",
+    "...........KKK..",
+    "..........KLWMK.",
+    "..........KMMDK.",
+    "..........KDDK..",
+    ".........KhKK...",
+    "........KhHK....",
+    ".......KhHK.....",
+    "......KhHK......",
+    ".....KhHK.......",
+    "....KhHK........",
+    "...KhHK.........",
+    "..KhHK..........",
+    "..KHK...........",
+    "...K............",
+    "................",
+]
+DETECTOR = [
+    "................",
+    "..........K.....",
+    ".........KYK....",
+    "..........K.....",
+    "....KKKKKKGKK...",
+    "...KGgggggggGK..",
+    "...KgKKKKKKKgK..",
+    "...KgKVVVVVKgK..",
+    "...KgKVKVVVKgK..",
+    "...KgKVVVKVKgK..",
+    "...KgKKKKKKKgK..",
+    "...KgRgggggggK..",
+    "...KggggYgYggK..",
+    "...KGgggggggGK..",
+    "....KKKKKKKKK...",
+    "................",
+]
+GLIDER = [
+    "................",
+    ".......KK.......",
+    "......KWWK......",
+    ".....KWLLWK.....",
+    "....KWLMMLWK....",
+    "...KWLMMMMLWK...",
+    "..KWLMMPPMMLWK..",
+    ".KWLMMMDDMMMLWK.",
+    "KKKKKKKhhKKKKKKK",
+    ".......hH.......",
+    ".......hH.......",
+    "......KhHK......",
+    "....KKhhHHKK....",
+    ".......hH.......",
+    "................",
+    "................",
+]
+BOOK = [
+    "................",
+    "...KKKKKKKKKK...",
+    "..KDMMMMMMMMMK..",
+    "..KDMMMMMMMMMK..",
+    "..KDMMLLLLMMMK..",
+    "..KDMLWWWWLMMK..",
+    "..KDMMLLLLMMMK..",
+    "..KDMMMMMMMMMK..",
+    "..KDMMMYYMMMMK..",
+    "..KDMMYMMYMMMK..",
+    "..KDMMMYYMMMMK..",
+    "..KDMMMMMMMMMK..",
+    "..KDgggggggggK..",
+    "..KDKKKKKKKKKK..",
+    "...KK...........",
+    "................",
+]
+STICK_GEMS = {"heal_stick": pal("4a0a12", "a81c2e", "e0384f", "ff8a9a", "ffe0e5"),
+              "speed_stick": pal("0a2a3a", "1d6f99", "3fb4e8", "9fe0ff", "e8f8ff"),
+              "jump_stick": pal("0f3a0a", "2f8a1d", "5fd03a", "b0ff8a", "efffe0")}
+XP = {"leaf_d": hexc("1f5a2a"), "leaf": hexc("2f8a3a"), "leaf_l": hexc("5fc85a"), "stem": hexc("4a3420"),
+      "orb": hexc("c8ff3a"), "orb_l": hexc("fbff9a"), "orb_d": hexc("5aa80a")}
+
+
+def xp_bush_tex(stage):
+    rnd = random.Random(100 + stage)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    height = [5, 10, 14][stage]
+    half = [3, 5, 7][stage]
+    for x in range(7, 9):
+        for y in range(16 - min(height, 6), 16):
+            img.putpixel((x, y), XP["stem"])
+    for y in range(16 - height, 16 - (1 if stage else 0)):
+        t = (y - (16 - height)) / max(1, height)
+        w = int(half * (0.55 + 0.45 * (1 - abs(t - 0.45) * 1.6)))
+        for x in range(8 - w, 8 + w):
+            if rnd.random() < 0.78:
+                img.putpixel((x, y), rnd.choice([XP["leaf"], XP["leaf"], XP["leaf_d"], XP["leaf_l"]]))
+    if stage == 2:
+        for (x, y) in ((4, 5), (10, 4), (7, 8), (11, 9), (3, 10), (8, 3)):
+            img.putpixel((x, y), XP["orb"])
+            img.putpixel((x + 1, y), XP["orb_d"])
+            img.putpixel((x, y + 1), XP["orb_d"])
+            img.putpixel((x, y - 1), XP["orb_l"])
+    elif stage == 1:
+        for (x, y) in ((6, 9), (10, 8)):
+            img.putpixel((x, y), XP["orb_d"])
+    return img
+
+
+def x_block_tex():
+    img = Image.new("RGBA", (16, 16))
+    rnd = random.Random(77)
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), rnd.choice([hexc("13232b"), hexc("172c36"), hexc("102028")]))
+    for i in range(16):
+        for (x, y) in ((i, i), (15 - i, i)):
+            img.putpixel((x, y), P["M"])
+    for i in range(1, 15):
+        for (x, y) in ((i, i - 1), (15 - i, i - 1)):
+            img.putpixel((x, y), P["L"])
+    for x in range(16):
+        img.putpixel((x, 0), P["D"])
+        img.putpixel((x, 15), P["D"])
+        img.putpixel((0, x), P["D"])
+        img.putpixel((15, x), P["D"])
+    img.putpixel((7, 7), P["W"])
+    img.putpixel((8, 8), P["W"])
+    return img
+
+
+def elevator_side():
+    img = machine_base(91)
+    for x in range(4, 12):
+        for y in range(2, 14):
+            img.putpixel((x, y), hexc("3d4048"))
+    for i in range(4):  # flèche haut
+        for x in range(8 - i - 1, 8 + i + 1):
+            img.putpixel((x, 3 + i), P["L"])
+    for i in range(4):  # flèche bas
+        for x in range(8 - i - 1, 8 + i + 1):
+            img.putpixel((x, 12 - i), P["M"])
+    return img
+
+
+def elevator_top():
+    img = machine_base(92)
+    for x in range(3, 13):
+        for y in range(3, 13):
+            img.putpixel((x, y), hexc("3d4048"))
+    for x in range(5, 11):
+        for y in range(5, 11):
+            img.putpixel((x, y), P["M"] if (x + y) % 2 else P["D"])
+    return img
+
+
+def gen_v3_textures_models():
+    # minerais pierre / deepslate
+    write_png(gem_ore(STONE, 55, IG), "block", "ignium_ore.png")
+    write_png(gem_ore(DEEPSLATE, 56, IG), "block", "deepslate_ignium_ore.png")
+    write_png(gem_ore(STONE, 57, NE), "block", "nebulite_ore.png")
+    write_png(gem_ore(DEEPSLATE, 58, NE), "block", "deepslate_nebulite_ore.png")
+    write_png(x_block_tex(), "block", "x_block.png")
+    write_png(elevator_side(), "block", "elevator_side.png")
+    write_png(elevator_top(), "block", "elevator_top.png")
+    for st in range(3):
+        write_png(xp_bush_tex(st), "block", f"xp_bush_stage{st}.png")
+    for b in ("ignium_ore", "deepslate_ignium_ore", "nebulite_ore", "deepslate_nebulite_ore", "x_block"):
+        write_json(ASSETS, f"blockstates/{b}.json", {"variants": {"": {"model": r(f"block/{b}")}}})
+        write_json(ASSETS, f"models/block/{b}.json",
+                   {"parent": "minecraft:block/cube_all", "textures": {"all": r(f"block/{b}")}})
+        write_json(ASSETS, f"models/item/{b}.json", {"parent": r(f"block/{b}")})
+    write_json(ASSETS, "blockstates/elevator.json", {"variants": {"": {"model": r("block/elevator")}}})
+    write_json(ASSETS, "models/block/elevator.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "top": r("block/elevator_top"), "bottom": r("block/elevator_top"), "side": r("block/elevator_side")}})
+    write_json(ASSETS, "models/item/elevator.json", {"parent": r("block/elevator")})
+    write_json(ASSETS, "blockstates/xp_bush.json", {"variants": {
+        f"age={a}": {"model": r(f"block/xp_bush_stage{a}")} for a in range(3)}})
+    for a in range(3):
+        write_json(ASSETS, f"models/block/xp_bush_stage{a}.json", {
+            "parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
+            "textures": {"cross": r(f"block/xp_bush_stage{a}")}})
+    write_json(ASSETS, "models/item/xp_bush.json",
+               {"parent": "minecraft:item/generated", "textures": {"layer0": r("block/xp_bush_stage2")}})
+
+    # outils / armures des 3 minerais (gabarits du Crystalium recolorés)
+    for mat, p in MATERIALS.items():
+        for kind in TOOLS + ARMOR:
+            name = f"{mat}_{kind}"
+            write_png(from_ascii(ITEMS[f"crystalium_{kind}"], p), "item", f"{name}.png")
+            parent = "minecraft:item/handheld" if kind in TOOLS else "minecraft:item/generated"
+            write_json(ASSETS, f"models/item/{name}.json", {"parent": parent, "textures": {"layer0": r(f"item/{name}")}})
+        armor_layers(mat, p, seed=hash(mat) % 1000)
+
+    nebulite_ingot_pal = dict(NE)
+    nebulite_ingot_pal.update({"P": hexc("7ff0ea"), "p": hexc("e8c547")})
+    simple_items = {
+        "nebulite_ingot": (INGOT_ACCENT, nebulite_ingot_pal, False),
+        "base_detector": (DETECTOR, P, False),
+        "hang_glider": (GLIDER, P, False),
+        "recipe_book": (BOOK, P, False),
+    }
+    for stick, gp in STICK_GEMS.items():
+        sp = dict(P)
+        sp.update({k: gp[k] for k in "KDMLW"})
+        simple_items[stick] = (STICK, sp, True)
+    for name, (rows, p, handheld) in simple_items.items():
+        write_png(from_ascii(rows, p), "item", f"{name}.png")
+        write_json(ASSETS, f"models/item/{name}.json", {
+            "parent": "minecraft:item/handheld" if handheld else "minecraft:item/generated",
+            "textures": {"layer0": r(f"item/{name}")}})
+
+
+FARM_RULES = {
+    # Règles vanilla 1.20.1 (relues dans ProcessorLists) + la nôtre, ajoutée EN DERNIER.
+    "plains": [("minecraft:carrots", 0.3), ("minecraft:potatoes", 0.2), ("minecraft:beetroots", 0.1)],
+    "savanna": [("minecraft:melon_stem", 0.1)],
+    "snowy": [("minecraft:carrots", 0.1), ("minecraft:potatoes", 0.8)],
+    "taiga": [("minecraft:pumpkin_stem", 0.3), ("minecraft:potatoes", 0.2)],
+    "desert": [("minecraft:beetroots", 0.2), ("minecraft:melon_stem", 0.1)],
+}
+XP_BUSH_FARM_CHANCE = 0.08
+
+
+def farm_rule(output, probability, properties):
+    return {"input_predicate": {"predicate_type": "minecraft:random_block_match", "block": "minecraft:wheat",
+                                "probability": probability},
+            "location_predicate": {"predicate_type": "minecraft:always_true"},
+            "output_state": {"Name": output, "Properties": properties}}
+
+
+def gen_v3_data():
+    base = f"{MOD}/loot_tables/blocks"
+    for b in ("ignium_ore", "deepslate_ignium_ore", "nether_ignium_ore"):
+        write_json(DATA, f"{base}/{b}.json", gem_ore_drop(b, "ignium_crystal"))
+    for b in ("nebulite_ore", "deepslate_nebulite_ore", "end_nebulite_ore"):
+        write_json(DATA, f"{base}/{b}.json", gem_ore_drop(b, "nebulite_shard"))
+    for b in ("elevator", "xp_bush"):
+        write_json(DATA, f"{base}/{b}.json", self_drop(b))
+    # X-block : usage unique, ne rend RIEN quand on le casse
+    write_json(DATA, f"{base}/x_block.json", {"type": "minecraft:block", "pools": []})
+
+    for kind in ("smelting", "blasting"):
+        for b in ("ignium_ore", "deepslate_ignium_ore", "nether_ignium_ore"):
+            cooking(f"ignium_crystal_from_{b}", b, "ignium_crystal", 0.7, kind)
+        for b in ("nebulite_ore", "deepslate_nebulite_ore", "end_nebulite_ore"):
+            cooking(f"nebulite_shard_from_{b}", b, "nebulite_shard", 1.0, kind)
+    for b in ("ignium_ore", "deepslate_ignium_ore", "nether_ignium_ore"):
+        crushing(b, b, "ignium_crystal", 2)
+    for b in ("nebulite_ore", "deepslate_nebulite_ore", "end_nebulite_ore"):
+        crushing(b, b, "nebulite_shard", 2)
+
+    # Outils / armures / marteaux
+    S = "minecraft:stick"
+    for mat in MATERIALS:
+        I, B = MATERIAL_ITEM[mat], MATERIAL_BLOCK[mat]
+        shaped(f"{mat}_sword", [" I ", " I ", " S "], {"I": I, "S": S}, f"{mat}_sword")
+        shaped(f"{mat}_pickaxe", ["III", " S ", " S "], {"I": I, "S": S}, f"{mat}_pickaxe")
+        shaped(f"{mat}_axe", ["II ", "IS ", " S "], {"I": I, "S": S}, f"{mat}_axe")
+        shaped(f"{mat}_shovel", [" I ", " S ", " S "], {"I": I, "S": S}, f"{mat}_shovel")
+        shaped(f"{mat}_hoe", ["II ", " S ", " S "], {"I": I, "S": S}, f"{mat}_hoe")
+        shaped(f"{mat}_hammer", ["BBB", "ISI", " S "], {"B": B, "I": I, "S": S}, f"{mat}_hammer")
+        shaped(f"{mat}_helmet", ["III", "I I"], {"I": I}, f"{mat}_helmet")
+        shaped(f"{mat}_chestplate", ["I I", "III", "III"], {"I": I}, f"{mat}_chestplate")
+        shaped(f"{mat}_leggings", ["III", "I I", "I I"], {"I": I}, f"{mat}_leggings")
+        shaped(f"{mat}_boots", ["I I", "I I"], {"I": I}, f"{mat}_boots")
+
+    alloy("nebulite_ingot", "nebulite_shard", 2, "minecraft:gold_ingot", 1, "nebulite_ingot", time=300)
+
+    shaped("x_block", [" A ", "ATA", " A "], {"A": "azurite", "T": "minecraft:tinted_glass"}, "x_block", 2)
+    shaped("elevator", ["IAI", "AEA", "IAI"],
+           {"I": "minecraft:iron_ingot", "A": "azurite", "E": "minecraft:ender_pearl"}, "elevator", 2)
+    shaped("base_detector", [" T ", "CEC", "III"],
+           {"T": "minecraft:redstone_torch", "C": "azurite_circuit", "E": "minecraft:ender_eye",
+            "I": "ignisteel_ingot"}, "base_detector")
+    shaped("hang_glider", ["WWW", "SIS", "S S"],
+           {"W": "minecraft:white_wool", "S": S, "I": "ignisteel_ingot"}, "hang_glider")
+    for stick, extra in (("heal_stick", "minecraft:glistering_melon_slice"), ("speed_stick", "minecraft:sugar"),
+                         ("jump_stick", "minecraft:slime_ball")):
+        shaped(stick, [" X ", "NSN", " S "], {"X": extra, "N": "crystalium_nugget", "S": S}, stick)
+    shapeless("recipe_book", ["minecraft:book", "azurite"], "recipe_book")
+
+    # Tags
+    pick = ["ignium_ore", "deepslate_ignium_ore", "nebulite_ore", "deepslate_nebulite_ore", "x_block", "elevator"]
+    tag_add("minecraft", "blocks", "mineable/pickaxe", [r(b) for b in pick])
+    tag_add("minecraft", "blocks", "needs_iron_tool",
+            [r(b) for b in ("ignium_ore", "deepslate_ignium_ore", "nether_ignium_ore")])
+    tag_add("minecraft", "blocks", "needs_diamond_tool",
+            [r(b) for b in ("nebulite_ore", "deepslate_nebulite_ore", "end_nebulite_ore")])
+    for t in ("needs_azurite_tool", "needs_ignium_tool", "needs_nebulite_tool"):
+        tag(MOD, "blocks", t, [])
+    tag(MOD, "blocks", "xblock_reveals", ["#forge:ores", "minecraft:ancient_debris"])
+    for name, blocks in (("ignium", ["ignium_ore", "deepslate_ignium_ore", "nether_ignium_ore"]),
+                         ("nebulite", ["nebulite_ore", "deepslate_nebulite_ore", "end_nebulite_ore"])):
+        tag_add("forge", "blocks", "ores", [r(b) for b in blocks])
+        tag_add("forge", "blocks", f"ores/{name}", [r(b) for b in blocks])
+        tag_add("forge", "items", f"ores/{name}", [r(b) for b in blocks])
+    tag_add("forge", "items", "ingots/nebulite", [r("nebulite_ingot")])
+    tag_add("minecraft", "items", "trimmable_armor",
+            [r(f"{m}_{k}") for m in ["crystalium"] + list(MATERIALS) for k in ARMOR])
+
+    # Worldgen : tous les minerais de l'Overworld à partir de la couche 10 (et en dessous)
+    def targets(stone, deep):
+        return [{"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
+                 "state": {"Name": r(stone)}},
+                {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
+                 "state": {"Name": r(deep)}}]
+    low = {"type": "minecraft:uniform", "min_inclusive": {"absolute": -64}, "max_inclusive": {"absolute": 10}}
+    # fer souterrain vanilla ~ 10 filons x 9 + 10 filons x 4 = 130 blocs/chunk -> plafond 80 % = 104
+    ore_feature("azurite_ore", 7, 8, targets("azurite_ore", "deepslate_azurite_ore"), low,
+                "#minecraft:is_overworld", "underground_ores", 0.2)        # ~56 blocs/chunk
+    ore_feature("ignium_ore", 5, 6, targets("ignium_ore", "deepslate_ignium_ore"), low,
+                "#minecraft:is_overworld", "underground_ores", 0.3)        # ~30 blocs/chunk
+    ore_feature("nebulite_ore", 4, 8, targets("nebulite_ore", "deepslate_nebulite_ore"), low,
+                "#minecraft:is_overworld", "underground_ores", 0.5)        # ~32 blocs/chunk
+
+    # Bush d'XP dans les grottes des abîmes : 3,33 par chunk = 60 % des ~5,56 filons de diamant par chunk
+    write_json(DATA, f"{MOD}/worldgen/configured_feature/xp_bush_patch.json",
+               {"type": r("xp_bush_patch"), "config": {}})
+    write_json(DATA, f"{MOD}/worldgen/placed_feature/xp_bush_patch.json", {
+        "feature": r("xp_bush_patch"), "placement": [
+            {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
+                {"data": 3, "weight": 2}, {"data": 4, "weight": 1}]}},
+            {"type": "minecraft:in_square"},
+            {"type": "minecraft:height_range", "height": {
+                "type": "minecraft:uniform", "min_inclusive": {"absolute": -60}, "max_inclusive": {"absolute": 0}}},
+            {"type": "minecraft:biome"}]})
+    write_json(DATA, f"{MOD}/forge/biome_modifier/add_xp_bush_patch.json", {
+        "type": "forge:add_features", "biomes": "#minecraft:is_overworld",
+        "features": r("xp_bush_patch"), "step": "underground_decoration"})
+
+    # Fermes des villages : une partie du blé devient du bush d'XP mûr
+    for biome, rules in FARM_RULES.items():
+        out = [farm_rule(block, prob, {"age": "0"}) for block, prob in rules]
+        out.append(farm_rule(r("xp_bush"), XP_BUSH_FARM_CHANCE, {"age": "2"}))
+        write_json(DATA, f"minecraft/worldgen/processor_list/farm_{biome}.json",
+                   {"processors": [{"processor_type": "minecraft:rule", "rules": out}]})
+
+
+def _lang_v3():
+    for mat in MATERIALS:
+        for kind in TOOLS + ARMOR:
+            fr = f"{KIND_FR[kind][0]} en {MATERIAL_FR[mat]}"
+            LANG[f"item.crystalium.{mat}_{kind}"] = (f"{MATERIAL_EN[mat]} {KIND_EN[kind]}", fr)
+
+
+LANG.update({
+    "item.crystalium.nebulite_ingot": ("Nebulite Ingot", "Lingot de Nébulite"),
+    "block.crystalium.xp_bush": ("XP Bush", "Bush d'XP"),
+    "block.crystalium.x_block": ("X-Block", "X-block"),
+    "block.crystalium.elevator": ("Elevator", "Ascenseur"),
+    "item.crystalium.base_detector": ("Base Detector", "Détecteur de base"),
+    "item.crystalium.hang_glider": ("Hang Glider", "Deltaplane"),
+    "item.crystalium.heal_stick": ("Healing Stick", "Bâton de soin"),
+    "item.crystalium.speed_stick": ("Speed Stick", "Bâton de vitesse"),
+    "item.crystalium.jump_stick": ("Jump Stick", "Bâton de saut"),
+    "item.crystalium.recipe_book": ("Crystalium Recipe Book", "Livre de recettes Crystalium"),
+    "tooltip.crystalium.armor_set.ignium": ("Full set: Fire Resistance", "Set complet : Résistance au feu"),
+    "tooltip.crystalium.nebulite_helmet": ("Night Vision", "Vision nocturne"),
+    "tooltip.crystalium.base_detector": ("Hold it: shows nearby activity (5x5 chunks)",
+                                         "En main : affiche l'activité proche (5x5 chunks)"),
+    "tooltip.crystalium.hang_glider": ("Hold it while falling to glide. Sneak to fold.",
+                                       "En main pendant une chute : plane. Accroupi : replie."),
+    "tooltip.crystalium.cooldown": ("Cooldown: %s s", "Recharge : %s s"),
+    "message.crystalium.base_detector": ("Activity detected: %s%%", "Activité détectée : %s%%"),
+    "message.crystalium.x_block": ("X-Block: %s ores revealed (radius %s)", "X-block : %s minerais révélés (rayon %s)"),
+    "guide.crystalium.title": ("Crystalium Recipe Book", "Livre de recettes Crystalium"),
+    "guide.crystalium.empty": ("No recipe found.", "Aucune recette trouvée."),
+    "guide.crystalium.help": ("Click: open · Right-click: back", "Clic : ouvrir · Clic droit : retour"),
+    "guide.crystalium.time": ("Time: %s s", "Durée : %s s"),
+    "guide.crystalium.machine": ("In: %s", "Dans : %s"),
+    "guide.crystalium.kind.shaped": ("Crafting", "Fabrication"),
+    "guide.crystalium.kind.shapeless": ("Crafting (shapeless)", "Fabrication (sans forme)"),
+    "guide.crystalium.kind.smelting": ("Smelting", "Cuisson"),
+    "guide.crystalium.kind.blasting": ("Blasting", "Haut fourneau"),
+    "guide.crystalium.kind.crushing": ("Crushing", "Broyage"),
+    "guide.crystalium.kind.alloying": ("Alloying", "Alliage"),
+    "guide.crystalium.kind.sifting": ("Sifting", "Tamisage"),
+})
+
+
+def gen_v3():
+    _lang_v3()
+    gen_v3_textures_models()
+    gen_v3_data()
+
+
+
 if __name__ == "__main__":
+    clean()
     gen_textures()
     gen_models()
     gen_loot()
@@ -1510,5 +1946,6 @@ if __name__ == "__main__":
     gen_worldgen()
     gen_v2_textures_models()
     gen_v2_data()
+    gen_v3()
     gen_lang()
     print("Ressources générées dans", os.path.normpath(ROOT))

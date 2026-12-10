@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": "crystalium:nether_ignium_ore",
+  "step": "underground_decoration"
+}

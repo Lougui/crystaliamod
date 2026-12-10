@@ -15,6 +15,11 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue BACKPACK_ENABLED;
     public static final ForgeConfigSpec.IntValue COLLECTOR_RADIUS;
     public static final ForgeConfigSpec.BooleanValue COLLECTOR_SAME_CHUNK;
+    public static final ForgeConfigSpec.IntValue XP_BUSH_XP;
+    public static final ForgeConfigSpec.DoubleValue XP_BUSH_SEED_CHANCE;
+    public static final ForgeConfigSpec.IntValue XBLOCK_RADIUS;
+    public static final ForgeConfigSpec.IntValue XBLOCK_SECONDS;
+    public static final ForgeConfigSpec.BooleanValue STARTER_BOOKS;
 
     static {
         B.push("hammer");
@@ -54,6 +59,25 @@ public final class Config {
         COLLECTOR_SAME_CHUNK = B.comment("Limite la collecte au chunk du collecteur.",
                         "Empêche de voler les drops d'une base voisine (claim) à travers un mur.")
                 .define("sameChunkOnly", true);
+        B.pop();
+
+        B.push("xpBush");
+        XP_BUSH_XP = B.comment("XP donnée par récolte d'un bush mûr. 3 = 60 % des 5 XP d'un zombie.")
+                .defineInRange("xpPerHarvest", 3, 0, 100);
+        XP_BUSH_SEED_CHANCE = B.comment("Chance qu'une récolte donne un bush d'XP en plus (0 = jamais).")
+                .defineInRange("extraBushChance", 0.05D, 0.0D, 1.0D);
+        B.pop();
+
+        B.push("xBlock");
+        XBLOCK_RADIUS = B.comment("Rayon (blocs) dans lequel le X-block révèle les minerais.")
+                .defineInRange("radius", 12, 4, 24);
+        XBLOCK_SECONDS = B.comment("Durée de l'effet (secondes) avant que le X-block se désintègre.")
+                .defineInRange("seconds", 30, 5, 300);
+        B.pop();
+
+        B.push("books");
+        STARTER_BOOKS = B.comment("Donne le livre d'introduction et le livre de recettes à la première connexion.")
+                .define("giveOnFirstJoin", true);
         B.pop();
     }
 

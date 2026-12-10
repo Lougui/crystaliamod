@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "crystalium:crystalium_helmet",
+    "crystalium:crystalium_chestplate",
+    "crystalium:crystalium_leggings",
+    "crystalium:crystalium_boots",
+    "crystalium:azurite_helmet",
+    "crystalium:azurite_chestplate",
+    "crystalium:azurite_leggings",
+    "crystalium:azurite_boots",
+    "crystalium:ignium_helmet",
+    "crystalium:ignium_chestplate",
+    "crystalium:ignium_leggings",
+    "crystalium:ignium_boots",
+    "crystalium:nebulite_helmet",
+    "crystalium:nebulite_chestplate",
+    "crystalium:nebulite_leggings",
+    "crystalium:nebulite_boots"
+  ]
+}

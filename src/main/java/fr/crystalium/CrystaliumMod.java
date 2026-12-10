@@ -31,6 +31,8 @@ public class CrystaliumMod {
         ModRecipes.TYPES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModFeatures.FEATURES.register(modBus);
+        fr.crystalium.network.ModNetwork.register();
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
     }
