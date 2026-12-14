@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GD Requests · Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0f1e; --panel: #131a33; --panel2: #1a2347; --line: #26315c;
+    --text: #e8ecff; --muted: #8b95c4; --cyan: #00e5ff; --lime: #7dff3a;
+    --orange: #ffa62b; --red: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 "Segoe UI", system-ui, Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+  header h1 span { color: var(--cyan); }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; flex: 1; min-width: 240px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex: none; }
+  .dot.ok { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--cyan); }
+  button.safe-on { background: #133a1e; border-color: var(--lime); color: var(--lime); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; padding: 20px 24px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  .card h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+  #drawBtn { width: 100%; padding: 22px; font-size: 24px; font-weight: 800; letter-spacing: .5px; color: #04121a; border: none; border-radius: 12px;
+    background: linear-gradient(90deg, var(--cyan), var(--lime)); box-shadow: 0 0 24px rgba(0,229,255,.35); }
+  #drawBtn:hover { filter: brightness(1.1); }
+  #drawBtn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+  .current { display: flex; align-items: center; gap: 18px; margin-top: 16px; flex-wrap: wrap; }
+  .current .name { font-size: 22px; font-weight: 700; }
+  .current .meta { color: var(--muted); }
+  .current .id { font-family: Consolas, monospace; font-size: 20px; color: var(--cyan); }
+  .empty { color: var(--muted); font-style: italic; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; padding: 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: Consolas, monospace; color: var(--cyan); }
+  .lvl { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(255,166,43,.15); color: var(--orange); border: 1px solid var(--orange); }
+  .tickets { font-weight: 700; color: var(--lime); }
+  .actions { white-space: nowrap; text-align: right; }
+  .actions button { padding: 4px 9px; font-size: 13px; }
+  .actions button.bl:hover { border-color: var(--red); color: var(--red); }
+  #log { height: 420px; overflow-y: auto; font-size: 13px; font-family: Consolas, monospace; }
+  #log div { padding: 4px 0; border-bottom: 1px dashed var(--line); word-break: break-word; }
+  #log .t { color: var(--muted); margin-right: 6px; }
+  #log .bot { color: var(--cyan); } #log .reject { color: var(--orange); } #log .error { color: var(--red); }
+  #log .draw { color: var(--lime); } #log .req { color: var(--text); } #log .info { color: var(--muted); }
+  .sim { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+  .sim input[type=text] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; }
+  .sim label { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .sim button { grid-column: 1 / -1; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--lime); color: #04121a; font-weight: 700;
+    padding: 12px 22px; border-radius: 10px; transition: transform .3s; z-index: 10; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 GD <span>Requests</span></h1>
+  <div class="status"><div class="dot" id="dot"></div><span id="chatStatus">…</span></div>
+  <button id="safeBtn">🛡️ Safe Mode : OFF</button>
+  <button id="newLiveBtn" title="Vide l'urne, la liste des niveaux joués et les cooldowns">🔄 Nouveau live</button>
+  <a href="/overlay" target="_blank"><button>📺 Voir l'overlay</button></a>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <button id="drawBtn">🎲 Tirer un niveau au sort</button>
+      <div class="current" id="current"></div>
+    </div>
+
+    <div class="card">
+      <h2>Urne — <span id="count">0</span> niveau(x) · <span id="played">0</span> joué(s) ce live</h2>
+      <table>
+        <thead>
+          <tr><th>Niveau</th><th>Créateur</th><th>ID</th><th>Viewer</th><th class="num">Tickets</th><th class="num">Chance</th><th class="num">Objets</th><th class="num">Likes</th><th></th></tr>
+        </thead>
+        <tbody id="urn"></tbody>
+      </table>
+      <p class="empty" id="urnEmpty">L'urne est vide. Les viewers ajoutent un niveau avec <b>!req &lt;ID&gt;</b>.</p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Journal</h2>
+      <div id="log"></div>
+    </div>
+    <div class="card">
+      <h2>Simuler un message du chat</h2>
+      <form class="sim" id="simForm">
+        <input type="text" id="simUser" value="TestViewer" placeholder="Pseudo">
+        <input type="text" id="simText" placeholder="!req 128">
+        <label><input type="checkbox" id="simMod"> en tant que modérateur</label>
+        <button type="submit">Envoyer (test local)</button>
+      </form>
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => Number(n || 0).toLocaleString('fr-FR');
+  let state = null;
+
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function render() {
+    const s = state;
+    $('chatStatus').textContent = s.chatStatus;
+    $('dot').classList.toggle('ok', /^Connecté/.test(s.chatStatus));
+    $('safeBtn').textContent = `🛡️ Safe Mode : ${s.safeMode ? 'ON' : 'OFF'}`;
+    $('safeBtn').classList.toggle('safe-on', s.safeMode);
+    $('count').textContent = s.urn.length;
+    $('played').textContent = s.playedCount;
+    $('drawBtn').disabled = s.urn.length === 0;
+
+    const c = s.current;
+    $('current').innerHTML = c
+      ? `<div><div class="sub">NIVEAU EN COURS</div><div class="name">${esc(c.name)}${c.warn ? '<span class="badge">⚠️ Vérifier</span>' : ''}</div>
+           <div class="meta">par ${esc(c.creator)} · demandé par <b>${esc(c.user)}</b> · ${esc(c.difficulty)} · ${fmt(c.objects)} objets</div></div>
+         <div class="id">${esc(c.id)}</div>
+         <button id="copyCurrent">📋 Copier l'ID</button>
+         <button id="blCurrent" title="Ajouter cet ID à la blacklist">⛔ Blacklister</button>
+         <button id="clearCurrent">✔️ Terminé</button>`
+      : '<span class="empty">Aucun niveau en cours.</span>';
+    if (c) {
+      $('copyCurrent').onclick = async () => toast((await copy(c.id)) ? `ID ${c.id} copié !` : 'Copie impossible');
+      $('blCurrent').onclick = () => confirm(`Blacklister définitivement le niveau ${c.id} ?`) && socket.emit('blacklist', c.id);
+      $('clearCurrent').onclick = () => socket.emit('clearCurrent');
+    }
+
+    const total = s.urn.reduce((sum, e) => sum + e.tickets, 0);
+    const rows = [...s.urn].sort((a, b) => b.tickets - a.tickets || a.addedAt - b.addedAt);
+    $('urn').innerHTML = rows.map((e) => `
+      <tr>
+        <td><span class="lvl">${esc(e.name)}</span>${e.warn ? '<span class="badge" title="Non rated et moins de downloads que la limite : vérifie avant de jouer">⚠️ Vérifier</span>' : ''}
+          <div class="sub">${esc(e.difficulty)}${e.stars ? ` · ${e.stars}★` : ' · non rated'} · ${fmt(e.downloads)} DL</div></td>
+        <td>${esc(e.creator)}</td>
+        <td class="mono">${esc(e.id)}</td>
+        <td>${esc(e.user)}</td>
+        <td class="num tickets">${e.tickets}</td>
+        <td class="num">${total ? Math.round((e.tickets / total) * 100) : 0}%</td>
+        <td class="num">${fmt(e.objects)}</td>
+        <td class="num">${fmt(e.likes)}</td>
+        <td class="actions">
+          <button data-act="remove" data-id="${esc(e.id)}" title="Retirer de l'urne">🗑️</button>
+          <button class="bl" data-act="blacklist" data-id="${esc(e.id)}" title="Retirer et blacklister cet ID">⛔</button>
+        </td>
+      </tr>`).join('');
+    $('urnEmpty').style.display = s.urn.length ? 'none' : 'block';
+  }
+
+  $('urn').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.dataset.act === 'remove') socket.emit('remove', id);
+    if (btn.dataset.act === 'blacklist' && confirm(`Blacklister définitivement le niveau ${id} ?`)) socket.emit('blacklist', id);
+  });
+
+  $('drawBtn').onclick = () => {
+    $('drawBtn').disabled = true;
+    socket.emit('draw', async (res) => {
+      if (res.error) return toast(res.error);
+      const ok = await copy(res.winner.id);
+      toast(ok ? `🎉 ${res.winner.name} (${res.winner.id}) — ID copié !` : `🎉 ${res.winner.name} (${res.winner.id})`);
+    });
+  };
+  $('safeBtn').onclick = () => socket.emit('safemode', !state.safeMode);
+  $('newLiveBtn').onclick = () => confirm("Nouveau live : vider l'urne, la liste des niveaux joués et les cooldowns ?") && socket.emit('newLive');
+  $('simForm').onsubmit = (ev) => {
+    ev.preventDefault();
+    if (!$('simText').value.trim()) return;
+    socket.emit('simulate', { user: $('simUser').value, text: $('simText').value, isMod: $('simMod').checked });
+    $('simText').value = '';
+  };
+
+  function addLog(e) {
+    const el = document.createElement('div');
+    el.className = e.type;
+    el.innerHTML = `<span class="t">${new Date(e.time).toLocaleTimeString('fr-FR')}</span>${esc(e.text)}`;
+    const box = $('log');
+    box.prepend(el);
+    while (box.children.length > 80) box.lastChild.remove();
+  }
+
+  socket.on('state', (s) => { state = s; render(); });
+  socket.on('logs', (list) => { $('log').innerHTML = ''; list.forEach(addLog); });
+  socket.on('log', addLog);
+  socket.on('disconnect', () => { $('chatStatus').textContent = 'Programme arrêté ? (connexion au bot perdue)'; $('dot').classList.remove('ok'); });
+</script>
+</body>
+</html>

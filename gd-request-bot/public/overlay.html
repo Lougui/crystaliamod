@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GD Requests · Overlay</title>
+<style>
+  :root { --cyan: #00e5ff; --lime: #7dff3a; --pink: #ff3df2; --panel: rgba(8, 12, 30, 0.86); --text: #f2f5ff; --muted: #9aa6d8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  body { color: var(--text); font-family: "Segoe UI", "Arial Rounded MT Bold", Arial, sans-serif; }
+
+  /* ---------- Carte du niveau en cours (bas gauche) ---------- */
+  #card { position: absolute; left: 40px; bottom: 40px; width: 640px; background: var(--panel); border-radius: 18px; overflow: hidden;
+    border: 2px solid rgba(0, 229, 255, .55); box-shadow: 0 0 22px rgba(0, 229, 255, .25), inset 0 0 30px rgba(0, 229, 255, .06);
+    transition: transform .5s cubic-bezier(.2, 1.4, .4, 1); }
+  #card.bump { transform: scale(1.04); }
+  .card-top { display: flex; align-items: stretch; }
+  .card-main { flex: 1; padding: 16px 20px 14px; min-width: 0; }
+  .label { font-size: 15px; font-weight: 800; letter-spacing: 3px; color: var(--cyan); text-shadow: 0 0 8px rgba(0, 229, 255, .7); }
+  #lvlName { font-size: 36px; font-weight: 900; line-height: 1.15; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 2px 0 #000, 0 0 12px rgba(255, 255, 255, .25); }
+  #lvlCreator { font-size: 20px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; gap: 10px; margin-top: 12px; flex-wrap: nowrap; }
+  .chip { padding: 5px 12px; border-radius: 999px; font-size: 18px; font-weight: 700; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .15);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+  .chip.id { font-family: Consolas, "Courier New", monospace; color: var(--lime); border-color: rgba(125, 255, 58, .5); }
+  .chip.user { color: var(--pink); border-color: rgba(255, 61, 242, .45); }
+  .counter { width: 150px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, rgba(0, 229, 255, .18), rgba(125, 255, 58, .12)); border-left: 2px solid rgba(0, 229, 255, .35); }
+  #count { font-size: 58px; font-weight: 900; line-height: 1; color: var(--lime); text-shadow: 0 0 14px rgba(125, 255, 58, .7); }
+  .counter span { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+  .footer { padding: 7px 20px; font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); background: rgba(0, 0, 0, .35);
+    border-top: 1px solid rgba(0, 229, 255, .25); }
+  .footer b { color: var(--cyan); }
+  .waiting #lvlName { color: var(--muted); font-size: 28px; }
+
+  /* ---------- Roulette (centre) ---------- */
+  #roll { position: absolute; left: 50%; top: 50%; width: 980px; transform: translate(-50%, -50%) scale(.85); opacity: 0;
+    transition: opacity .35s, transform .35s cubic-bezier(.2, 1.3, .4, 1); pointer-events: none; }
+  #roll.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .roll-box { background: var(--panel); border: 3px solid var(--cyan); border-radius: 24px; padding: 26px 34px 30px;
+    box-shadow: 0 0 40px rgba(0, 229, 255, .45), inset 0 0 40px rgba(0, 229, 255, .08); }
+  .roll-title { text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 6px; color: var(--cyan); text-shadow: 0 0 14px rgba(0, 229, 255, .9); }
+  .window { position: relative; height: 300px; margin-top: 18px; overflow: hidden; border-radius: 14px; background: rgba(0, 0, 0, .4);
+    -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+  .marker { position: absolute; left: 0; right: 0; top: 100px; height: 100px; border-top: 3px solid var(--lime); border-bottom: 3px solid var(--lime);
+    box-shadow: 0 0 18px rgba(125, 255, 58, .55), inset 0 0 22px rgba(125, 255, 58, .15); z-index: 2; }
+  #reel { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .item { height: 100px; display: flex; align-items: center; justify-content: center; padding: 0 30px; font-size: 44px; font-weight: 900;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 #000; }
+  .item.win { color: var(--lime); text-shadow: 0 0 18px rgba(125, 255, 58, .9), 0 2px 0 #000; animation: pulse .6s ease-in-out 3; }
+  @keyframes pulse { 50% { transform: scale(1.1); } }
+  #rollInfo { text-align: center; margin-top: 18px; font-size: 26px; font-weight: 700; color: var(--muted); min-height: 36px; opacity: 0; transition: opacity .3s; }
+  #rollInfo.show { opacity: 1; }
+  #rollInfo b { color: var(--pink); } #rollInfo code { color: var(--lime); font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+  <div id="card" class="waiting">
+    <div class="card-top">
+      <div class="card-main">
+        <div class="label">▶ NOW PLAYING</div>
+        <div id="lvlName">Waiting for the first pick…</div>
+        <div id="lvlCreator">Type !req &lt;ID&gt; in chat to enter the pot</div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="counter"><div id="count">0</div><span>IN THE POT</span></div>
+    </div>
+    <div class="footer"><b>!req &lt;ID&gt;</b> • Random Pick • No NSFW</div>
+  </div>
+
+  <div id="roll">
+    <div class="roll-box">
+      <div class="roll-title">🎲 RANDOM PICK 🎲</div>
+      <div class="window"><div class="marker"></div><div id="reel"></div></div>
+      <div id="rollInfo"></div>
+    </div>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ITEM_H = 100;
+  let latest = null;   // dernier état reçu
+  let rolling = false; // pendant l'animation, on n'affiche pas encore le gagnant sur la carte
+
+  function renderCard() {
+    if (!latest) return;
+    $('count').textContent = latest.urn.length;
+    if (rolling) return;
+    const c = latest.current;
+    $('card').classList.toggle('waiting', !c);
+    if (!c) {
+      $('lvlName').textContent = 'Waiting for the first pick…';
+      $('lvlCreator').innerHTML = 'Type <b>!req &lt;ID&gt;</b> in chat to enter the pot';
+      $('chips').innerHTML = '';
+      return;
+    }
+    $('lvlName').textContent = c.name;
+    $('lvlCreator').textContent = 'by ' + c.creator;
+    $('chips').innerHTML = `<div class="chip id">ID ${esc(c.id)}</div><div class="chip user">req. by ${esc(c.user)}</div>`;
+  }
+
+  function roll({ winner, pool }) {
+    const o = (latest && latest.overlay) || {};
+    const duration = o.roll_duration_ms || 2800;
+    const hold = (o.winner_display_seconds || 5) * 1000;
+    const names = pool && pool.length ? pool : [winner.name];
+    const pick = () => names[Math.floor(Math.random() * names.length)];
+
+    // Bande de la roulette : ~40 noms au hasard, puis le gagnant, puis 2 noms en dessous.
+    const items = [];
+    for (let i = 0; i < 40; i++) items.push(pick());
+    const winIndex = items.length;
+    items.push(winner.name, pick(), pick());
+
+    rolling = true;
+    const reel = $('reel');
+    reel.innerHTML = items.map((n, i) => `<div class="item${i === winIndex ? '" id="winItem' : ''}">${esc(n)}</div>`).join('');
+    reel.style.transition = 'none';
+    reel.style.transform = 'translateY(0)';
+    $('rollInfo').classList.remove('show');
+    $('roll').classList.add('show');
+    void reel.offsetHeight; // force le navigateur à appliquer la position de départ
+
+    requestAnimationFrame(() => {
+      reel.style.transition = `transform ${duration}ms cubic-bezier(.12, .72, .14, 1)`;
+      reel.style.transform = `translateY(${-(winIndex - 1) * ITEM_H}px)`; // le gagnant s'arrête dans la ligne du milieu
+    });
+
+    clearTimeout(roll.t1); clearTimeout(roll.t2);
+    roll.t1 = setTimeout(() => {
+      const w = $('winItem');
+      if (w) w.classList.add('win');
+      $('rollInfo').innerHTML = `by ${esc(winner.creator)} · <code>${esc(winner.id)}</code> · requested by <b>${esc(winner.user)}</b>`;
+      $('rollInfo').classList.add('show');
+      rolling = false;
+      renderCard();
+      $('card').classList.add('bump');
+      setTimeout(() => $('card').classList.remove('bump'), 500);
+    }, duration + 100);
+    roll.t2 = setTimeout(() => $('roll').classList.remove('show'), duration + 100 + hold);
+  }
+
+  socket.on('state', (s) => { latest = s; renderCard(); });
+  socket.on('draw', roll);
+</script>
+</body>
+</html>

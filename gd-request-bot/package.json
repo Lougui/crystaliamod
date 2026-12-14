@@ -1,0 +1,20 @@
+{
+  "name": "gd-request-bot",
+  "version": "1.0.0",
+  "description": "Urne de requêtes Geometry Dash pour lives YouTube/Twitch : tirage pondéré, filtres anti-troll, bot de règles, dashboard et overlay OBS.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "auth": "node youtube-auth.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "tmi.js": "^1.8.5",
+    "youtube-chat": "^2.2.0"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "port": 3000,
+  "host": "127.0.0.1",
+  "platform": "youtube",
+
+  "youtube": {
+    "channel_id": "UCxxxxxxxxxxxxxxxxxxxxxx",
+    "client_id": "",
+    "client_secret": "",
+    "refresh_token": ""
+  },
+
+  "twitch": {
+    "channel": "",
+    "bot_username": "",
+    "oauth_token": ""
+  },
+
+  "requests": {
+    "user_cooldown_minutes": 15
+  },
+
+  "filters": {
+    "gdbrowser_url": "https://gdbrowser.com",
+    "max_objects": 40000,
+    "excluded_difficulties": ["Extreme Demon"],
+    "reject_disliked": true,
+    "blacklist_words": ["nsfw", "porn", "sex", "hentai", "nude", "r34", "18+"],
+    "comment_alert_words": ["nsfw", "report", "ban", "18+", "gross", "corn", "inappropriate", "porn", "nude", "r34"],
+    "comments_to_check": 20,
+    "warn_max_downloads": 500
+  },
+
+  "rules_bot": {
+    "cooldown_seconds": 20,
+    "trigger_phrases": ["how to request", "how do i request", "can you play", "how does it work", "queue", "rules"],
+    "lone_id_min_digits": 8,
+    "lone_id_max_digits": 9,
+    "message": "To submit a level, type !req <LevelID>. Picks are random (your odds increase every round you wait!). 1 level at a time, no NSFW or crash levels.",
+    "reminder_interval_minutes": 12,
+    "reminder_min_messages": 15,
+    "reminder_message": "Level requests are OPEN! Type !req <LevelID>. Random picks: the longer you wait, the better your odds. 1 level per person, no NSFW / crash levels."
+  },
+
+  "overlay": {
+    "roll_duration_ms": 2800,
+    "winner_display_seconds": 5
+  }
+}
